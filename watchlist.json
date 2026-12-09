@@ -1,0 +1,33 @@
+{
+  "_readme": "Add companies here. ats = greenhouse | lever | ashby | workday. Token = the slug in the company's job-board URL. verified=false means the token is a best guess; check the Actions log after the first run and fix or disable any board listed as failed.",
+  "include_simplify": true,
+  "dream_companies": ["Optiver", "Citadel", "Jane Street", "Hudson River Trading", "Two Sigma", "Stripe", "Databricks", "Ramp", "Anthropic", "OpenAI"],
+  "boards": [
+    {"company": "Optiver", "ats": "greenhouse", "token": "optiverus", "verified": true},
+    {"company": "Salesforce", "ats": "workday", "host": "salesforce.wd12.myworkdayjobs.com", "tenant": "salesforce", "site": "External_Career_Site", "verified": true},
+
+    {"company": "Hudson River Trading", "ats": "greenhouse", "token": "wehrtyou", "verified": false},
+    {"company": "Two Sigma", "ats": "greenhouse", "token": "twosigma", "verified": false},
+    {"company": "IMC Trading", "ats": "greenhouse", "token": "imc", "verified": false},
+    {"company": "DRW", "ats": "greenhouse", "token": "drweng", "verified": false},
+    {"company": "Jump Trading", "ats": "greenhouse", "token": "jumptrading", "verified": false},
+    {"company": "Akuna Capital", "ats": "greenhouse", "token": "akunacapital", "verified": false},
+    {"company": "Stripe", "ats": "greenhouse", "token": "stripe", "verified": false},
+    {"company": "Databricks", "ats": "greenhouse", "token": "databricks", "verified": false},
+    {"company": "Robinhood", "ats": "greenhouse", "token": "robinhood", "verified": false},
+    {"company": "Coinbase", "ats": "greenhouse", "token": "coinbase", "verified": false},
+    {"company": "Airbnb", "ats": "greenhouse", "token": "airbnb", "verified": false},
+    {"company": "Figma", "ats": "greenhouse", "token": "figma", "verified": false},
+    {"company": "Discord", "ats": "greenhouse", "token": "discord", "verified": false},
+    {"company": "Duolingo", "ats": "greenhouse", "token": "duolingo", "verified": false},
+    {"company": "Anthropic", "ats": "greenhouse", "token": "anthropic", "verified": false},
+    {"company": "Palantir", "ats": "lever", "token": "palantir", "verified": false},
+    {"company": "Plaid", "ats": "lever", "token": "plaid", "verified": false},
+    {"company": "Ramp", "ats": "ashby", "token": "ramp", "verified": false},
+    {"company": "OpenAI", "ats": "ashby", "token": "openai", "verified": false},
+    {"company": "Notion", "ats": "ashby", "token": "notion", "verified": false},
+    {"company": "Capital One", "ats": "workday", "host": "capitalone.wd12.myworkdayjobs.com", "tenant": "capitalone", "site": "Capital_One", "verified": false},
+    {"company": "Boeing", "ats": "workday", "host": "boeing.wd1.myworkdayjobs.com", "tenant": "boeing", "site": "EXTERNAL_CAREERS", "verified": false},
+    {"company": "Mastercard", "ats": "workday", "host": "mastercard.wd1.myworkdayjobs.com", "tenant": "mastercard", "site": "CorporateCareers", "verified": false}
+  ]
+}
