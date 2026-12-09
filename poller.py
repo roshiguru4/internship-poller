@@ -159,31 +159,37 @@ SIMPLIFY_URLS = [
 SIMPLIFY_CATEGORIES = re.compile(r"software|data|ai|ml|machine|quant", re.I)
 
 
-def fetch_simplify():
-    data = None
+def fetch_simplify_raw():
     for u in SIMPLIFY_URLS:
         try:
             r = requests.get(u, headers=HEADERS, timeout=TIMEOUT)
             if r.ok:
-                data = r.json()
-                break
+                return r.json()
         except requests.RequestException:
             continue
-    if data is None:
-        raise RuntimeError("Simplify listings.json not reachable")
+    raise RuntimeError("Simplify listings.json not reachable")
+
+
+def simplify_relevant(j):
+    if not j.get("active", True) or not j.get("is_visible", True):
+        return False
+    cat = j.get("category") or ""
+    if cat and not SIMPLIFY_CATEGORIES.search(cat):
+        return False
+    terms = [t for t in (j.get("terms") or []) if t and t != "N/A"]
+    if terms and not any("2027" in t for t in terms):
+        return False  # skip Summer/Fall 2026 etc.
+    degrees = j.get("degrees") or []
+    if degrees and "Bachelor's" not in degrees:
+        return False  # grad-only roles
+    return True
+
+
+def simplify_jobs(data):
     out = []
     for j in data:
-        if not j.get("active", True) or not j.get("is_visible", True):
+        if not simplify_relevant(j):
             continue
-        cat = j.get("category") or ""
-        if cat and not SIMPLIFY_CATEGORIES.search(cat):
-            continue
-        terms = [t for t in (j.get("terms") or []) if t and t != "N/A"]
-        if terms and not any("2027" in t for t in terms):
-            continue  # skip Summer/Fall 2026 etc.
-        degrees = j.get("degrees") or []
-        if degrees and "Bachelor's" not in degrees:
-            continue  # grad-only roles
         locs = j.get("locations") or []
         out.append({
             "id": f"simplify:{j.get('id')}",
@@ -194,6 +200,40 @@ def fetch_simplify():
             "_from_simplify": True,
         })
     return out
+
+
+def fetch_simplify():  # kept for backwards compatibility
+    return simplify_jobs(fetch_simplify_raw())
+
+
+BOARD_PATTERNS = {
+    "greenhouse": re.compile(r"(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io/(?:embed/job_app\?for=)?([A-Za-z0-9_-]+)"),
+    "lever": re.compile(r"jobs\.lever\.co/([A-Za-z0-9_.-]+)"),
+    "ashby": re.compile(r"jobs\.ashbyhq\.com/([A-Za-z0-9_.%-]+)"),
+}
+
+
+def auto_boards(data, allowed_ats):
+    """Every Greenhouse/Lever/Ashby board belonging to a company that has posted a
+    relevant 2027 internship on Simplify. Tokens come from real job URLs."""
+    found = {}
+    for j in data:
+        if not simplify_relevant(j):
+            continue
+        url = j.get("url") or ""
+        for ats, pat in BOARD_PATTERNS.items():
+            if ats not in allowed_ats:
+                continue
+            m = pat.search(url)
+            if m and m.group(1).lower() not in ("embed", "jobs"):
+                found[(ats, m.group(1))] = j.get("company_name", m.group(1))
+                break
+    return [{"company": c, "ats": ats, "token": tok, "auto": True} for (ats, tok), c in found.items()]
+
+
+def normalize_key(job):
+    url = (job.get("url") or "").split("?")[0].split("#")[0].rstrip("/").lower()
+    return url or job["id"]
 
 
 # ---------- alerts ----------
@@ -237,53 +277,77 @@ def main():
     seen = load_json(SEEN, {"ids": []})
     seen_ids = set(seen.get("ids", []))
     seen_sources = set(seen.get("sources", []))
-    first_run = not seen_ids  # seed silently so you don't get 500 alerts at once
+    first_run = not seen_ids and not seen_sources  # seed silently so you don't get 500 alerts at once
     dream = {c.lower() for c in watch.get("dream_companies", [])}
 
     jobs, failures = [], []
-    for b in watch.get("boards", []):
-        if b.get("disabled"):
-            continue
-        try:
-            ats = b["ats"]
-            if ats == "greenhouse":
-                jobs += fetch_greenhouse(b["company"], b["token"])
-            elif ats == "lever":
-                jobs += fetch_lever(b["company"], b["token"])
-            elif ats == "ashby":
-                jobs += fetch_ashby(b["company"], b["token"])
-            elif ats == "workday":
-                jobs += fetch_workday(b["company"], b["host"], b["tenant"], b["site"])
-            else:
-                raise ValueError(f"unknown ats {ats}")
-        except Exception as e:  # one bad board should never kill the run
-            failures.append(f"{b.get('company')} ({b.get('ats')}): {e}")
-        time.sleep(0.3)
 
-    if watch.get("include_simplify", True):
+    simplify_data = None
+    if watch.get("include_simplify", True) or watch.get("auto_boards_from_simplify"):
         try:
-            jobs += fetch_simplify()
+            simplify_data = fetch_simplify_raw()
         except Exception as e:
             failures.append(f"Simplify: {e}")
+
+    boards = [b for b in watch.get("boards", []) if not b.get("disabled")]
+    if simplify_data and watch.get("auto_boards_from_simplify"):
+        manual = {(b["ats"], b.get("token", "").lower()) for b in boards}
+        skip = {t.lower() for t in watch.get("auto_skip_tokens", [])}
+        for b in auto_boards(simplify_data, set(watch.get("auto_ats", ["greenhouse", "lever", "ashby"]))):
+            if (b["ats"], b["token"].lower()) not in manual and b["token"].lower() not in skip:
+                boards.append(b)
+
+    def fetch_board(b):
+        ats = b["ats"]
+        if ats == "greenhouse":
+            return fetch_greenhouse(b["company"], b["token"])
+        if ats == "lever":
+            return fetch_lever(b["company"], b["token"])
+        if ats == "ashby":
+            return fetch_ashby(b["company"], b["token"])
+        if ats == "workday":
+            return fetch_workday(b["company"], b["host"], b["tenant"], b["site"])
+        raise ValueError(f"unknown ats {ats}")
+
+    from concurrent.futures import ThreadPoolExecutor
+    auto_fail = 0
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures = {pool.submit(fetch_board, b): b for b in boards}
+        for fut, b in futures.items():
+            try:
+                jobs += fut.result()
+            except Exception as e:  # one bad board should never kill the run
+                if b.get("auto"):
+                    auto_fail += 1
+                else:
+                    failures.append(f"{b.get('company')} ({b.get('ats')}): {e}")
+    if auto_fail:
+        failures.append(f"{auto_fail} auto-discovered boards failed (normal; ignored)")
+
+    if simplify_data and watch.get("include_simplify", True):
+        jobs += simplify_jobs(simplify_data)
 
     def source_of(job_id):
         parts = job_id.split(":")
         return ":".join(parts[:2]) if parts[0] != "simplify" else "simplify"
 
     new_sources = {source_of(j["id"]) for j in jobs} - seen_sources
-    new = []
+    new, this_run = [], set()
     for j in jobs:
-        if j["id"] in seen_ids:
-            continue
-        seen_ids.add(j["id"])
-        if source_of(j["id"]) in new_sources:
-            continue  # board just added (or working for the first time): seed it silently
+        # only relevant roles are stored, so seen.json stays small
         if not j.get("_from_simplify") and not is_target_title(j["title"]):
             continue
         if EXCLUDE_RE.search(j["title"] or ""):
             continue
         if not looks_us(j["location"]):
             continue
+        key = normalize_key(j)
+        if key in seen_ids or j["id"] in seen_ids or key in this_run:
+            continue
+        this_run.add(key)
+        seen_ids.add(key)
+        if source_of(j["id"]) in new_sources:
+            continue  # board just added (or working for the first time): seed it silently
         new.append(j)
 
     if first_run:
@@ -305,7 +369,7 @@ def main():
     SEEN.write_text(json.dumps({"sources": sorted(seen_sources), "ids": sorted(seen_ids)}, indent=0))
     if new_sources and not first_run:
         print("Seeded new boards silently:", ", ".join(sorted(new_sources)))
-    print(f"Checked {len(jobs)} postings total.")
+    print(f"Checked {len(boards)} boards, {len(jobs)} postings total.")
     if failures:
         print("Boards that failed (fix or set disabled: true in watchlist.json):")
         for f in failures:
