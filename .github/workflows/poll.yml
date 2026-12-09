@@ -2,7 +2,7 @@ name: Poll job boards
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes (UTC); GitHub may delay runs under load
+    - cron: "3,13,23,33,43,53 * * * *"   # every 10 min, off the busy :00 mark; GitHub may delay runs under load
   workflow_dispatch: {}       # lets you run it by hand from the Actions tab
 
 permissions:
