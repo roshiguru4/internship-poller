@@ -1,5 +1,5 @@
 {
-  "_readme": "Boards listed here are always checked. With auto_boards_from_simplify on, the poller also checks every Greenhouse/Lever/Ashby board of any company that has a 2027 tech internship on Simplify (tokens taken from real job links). Add a token to auto_skip_tokens to mute a company. ats = greenhouse | lever | ashby | workday. auto_limits caps how many auto-found boards of one type are checked: raise workday once the Actions log shows few rate limits.",
+  "_readme": "Boards listed here are always checked. With auto_boards_from_simplify on, the poller also checks every Greenhouse/Lever/Ashby board of any company that has a 2027 tech internship on Simplify (tokens taken from real job links). Add a token to auto_skip_tokens to mute a company. ats = greenhouse | lever | ashby | workday. auto_limits caps how many auto-found boards of one type are checked: raise workday once the Actions log shows few rate limits. tech_only: true keeps only technical titles from that board.",
   "include_simplify": true,
   "dream_companies": [
     "Optiver",
@@ -173,6 +173,1810 @@
       "tenant": "mastercard",
       "site": "CorporateCareers",
       "verified": false
+    },
+    {
+      "company": "BlackRock",
+      "ats": "workday",
+      "host": "blackrock.wd1.myworkdayjobs.com",
+      "tenant": "blackrock",
+      "site": "BlackRock_Professional",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "BlackRock",
+      "ats": "workday",
+      "host": "blackrock.wd1.myworkdayjobs.com",
+      "tenant": "blackrock",
+      "site": "BlackRock_Early_Careers_Program",
+      "verified": true
+    },
+    {
+      "company": "Bank of America",
+      "ats": "workday",
+      "host": "ghr.wd1.myworkdayjobs.com",
+      "tenant": "ghr",
+      "site": "us-emplsv",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Morgan Stanley",
+      "ats": "workday",
+      "host": "ms.wd5.myworkdayjobs.com",
+      "tenant": "ms",
+      "site": "External",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Citi",
+      "ats": "workday",
+      "host": "citi.wd5.myworkdayjobs.com",
+      "tenant": "citi",
+      "site": "2",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Barclays",
+      "ats": "workday",
+      "host": "barclays.wd3.myworkdayjobs.com",
+      "tenant": "barclays",
+      "site": "External_Career_Site_Barclays",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Deutsche Bank",
+      "ats": "workday",
+      "host": "db.wd3.myworkdayjobs.com",
+      "tenant": "db",
+      "site": "DBWebsite",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Blackstone",
+      "ats": "workday",
+      "host": "blackstone.wd1.myworkdayjobs.com",
+      "tenant": "blackstone",
+      "site": "Blackstone_Campus_Careers",
+      "verified": true
+    },
+    {
+      "company": "Apollo Global",
+      "ats": "workday",
+      "host": "athene.wd5.myworkdayjobs.com",
+      "tenant": "athene",
+      "site": "Apollo_Careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Ares Management",
+      "ats": "workday",
+      "host": "aresmgmt.wd1.myworkdayjobs.com",
+      "tenant": "aresmgmt",
+      "site": "External",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Fidelity Investments",
+      "ats": "workday",
+      "host": "fmr.wd1.myworkdayjobs.com",
+      "tenant": "fmr",
+      "site": "targeted",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Fidelity Investments",
+      "ats": "workday",
+      "host": "fmr.wd1.myworkdayjobs.com",
+      "tenant": "fmr",
+      "site": "fidelitycareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "T. Rowe Price",
+      "ats": "workday",
+      "host": "troweprice.wd5.myworkdayjobs.com",
+      "tenant": "troweprice",
+      "site": "TRowePrice",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "PIMCO",
+      "ats": "workday",
+      "host": "pimco.wd1.myworkdayjobs.com",
+      "tenant": "pimco",
+      "site": "pimco-careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Invesco",
+      "ats": "workday",
+      "host": "invesco.wd1.myworkdayjobs.com",
+      "tenant": "invesco",
+      "site": "IVZearlycareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Wellington Management",
+      "ats": "workday",
+      "host": "wellington.wd5.myworkdayjobs.com",
+      "tenant": "wellington",
+      "site": "Campus",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Dimensional Fund Advisors",
+      "ats": "workday",
+      "host": "dimensional.wd5.myworkdayjobs.com",
+      "tenant": "dimensional",
+      "site": "dfa_careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Northern Trust",
+      "ats": "workday",
+      "host": "ntrs.wd1.myworkdayjobs.com",
+      "tenant": "ntrs",
+      "site": "northerntrust",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Neuberger Berman",
+      "ats": "workday",
+      "host": "nb.wd1.myworkdayjobs.com",
+      "tenant": "nb",
+      "site": "NBCareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "TIAA",
+      "ats": "workday",
+      "host": "tiaa.wd1.myworkdayjobs.com",
+      "tenant": "tiaa",
+      "site": "Search",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "U.S. Bank",
+      "ats": "workday",
+      "host": "usbank.wd1.myworkdayjobs.com",
+      "tenant": "usbank",
+      "site": "US_Bank_Careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "PNC",
+      "ats": "workday",
+      "host": "pnc.wd5.myworkdayjobs.com",
+      "tenant": "pnc",
+      "site": "External",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Truist",
+      "ats": "workday",
+      "host": "truist.wd1.myworkdayjobs.com",
+      "tenant": "truist",
+      "site": "Careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "TD Bank",
+      "ats": "workday",
+      "host": "td.wd3.myworkdayjobs.com",
+      "tenant": "td",
+      "site": "TD_Bank_Careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Fifth Third Bank",
+      "ats": "workday",
+      "host": "fifththird.wd5.myworkdayjobs.com",
+      "tenant": "fifththird",
+      "site": "53careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "KeyBank",
+      "ats": "workday",
+      "host": "keybank.wd5.myworkdayjobs.com",
+      "tenant": "keybank",
+      "site": "External_Career_Site",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Huntington Bank",
+      "ats": "workday",
+      "host": "huntington.wd12.myworkdayjobs.com",
+      "tenant": "huntington",
+      "site": "HNBcareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "M&T Bank",
+      "ats": "workday",
+      "host": "mtb.wd5.myworkdayjobs.com",
+      "tenant": "mtb",
+      "site": "Campus",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Regions Bank",
+      "ats": "workday",
+      "host": "regions.wd5.myworkdayjobs.com",
+      "tenant": "regions",
+      "site": "regions_careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Santander",
+      "ats": "workday",
+      "host": "santander.wd3.myworkdayjobs.com",
+      "tenant": "santander",
+      "site": "SantanderCareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Commerce Bank",
+      "ats": "workday",
+      "host": "commercebank.wd1.myworkdayjobs.com",
+      "tenant": "commercebank",
+      "site": "CommerceJobs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Ally Financial",
+      "ats": "workday",
+      "host": "ally.wd1.myworkdayjobs.com",
+      "tenant": "ally",
+      "site": "Ally",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Synchrony",
+      "ats": "workday",
+      "host": "synchronyfinancial.wd5.myworkdayjobs.com",
+      "tenant": "synchronyfinancial",
+      "site": "University",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Visa",
+      "ats": "workday",
+      "host": "visa.wd5.myworkdayjobs.com",
+      "tenant": "visa",
+      "site": "Visa",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Visa",
+      "ats": "workday",
+      "host": "visa.wd5.myworkdayjobs.com",
+      "tenant": "visa",
+      "site": "Visa_Early_Careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "PayPal",
+      "ats": "workday",
+      "host": "paypal.wd1.myworkdayjobs.com",
+      "tenant": "paypal",
+      "site": "jobs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "S&P Global",
+      "ats": "workday",
+      "host": "spgi.wd5.myworkdayjobs.com",
+      "tenant": "spgi",
+      "site": "SPGI_Careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "FactSet",
+      "ats": "workday",
+      "host": "factset.wd108.myworkdayjobs.com",
+      "tenant": "factset",
+      "site": "FactSetCareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Nasdaq",
+      "ats": "workday",
+      "host": "nasdaq.wd1.myworkdayjobs.com",
+      "tenant": "nasdaq",
+      "site": "Global_External_Site",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "CME Group",
+      "ats": "workday",
+      "host": "cmegroup.wd1.myworkdayjobs.com",
+      "tenant": "cmegroup",
+      "site": "cme_careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Cboe",
+      "ats": "workday",
+      "host": "cboe.wd1.myworkdayjobs.com",
+      "tenant": "cboe",
+      "site": "External_Career_CBOE",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "OCC",
+      "ats": "workday",
+      "host": "theocc.wd5.myworkdayjobs.com",
+      "tenant": "theocc",
+      "site": "careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Broadridge",
+      "ats": "workday",
+      "host": "broadridge.wd5.myworkdayjobs.com",
+      "tenant": "broadridge",
+      "site": "careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Fiserv",
+      "ats": "workday",
+      "host": "fiserv.wd5.myworkdayjobs.com",
+      "tenant": "fiserv",
+      "site": "ext",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "FIS",
+      "ats": "workday",
+      "host": "fis.wd5.myworkdayjobs.com",
+      "tenant": "fis",
+      "site": "searchjobs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Raymond James",
+      "ats": "workday",
+      "host": "raymondjames.wd1.myworkdayjobs.com",
+      "tenant": "raymondjames",
+      "site": "RaymondJamesEarlyCareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "LPL Financial",
+      "ats": "workday",
+      "host": "lplfinancial.wd1.myworkdayjobs.com",
+      "tenant": "lplfinancial",
+      "site": "university",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Ameriprise",
+      "ats": "workday",
+      "host": "ameriprise.wd5.myworkdayjobs.com",
+      "tenant": "ameriprise",
+      "site": "Ameriprise",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Prudential",
+      "ats": "workday",
+      "host": "pru.wd5.myworkdayjobs.com",
+      "tenant": "pru",
+      "site": "Careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Northwestern Mutual",
+      "ats": "workday",
+      "host": "northwesternmutual.wd5.myworkdayjobs.com",
+      "tenant": "northwesternmutual",
+      "site": "corporate-careers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Voya Financial",
+      "ats": "workday",
+      "host": "godirect.wd5.myworkdayjobs.com",
+      "tenant": "godirect",
+      "site": "voya_jobs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Federal Reserve",
+      "ats": "workday",
+      "host": "rb.wd5.myworkdayjobs.com",
+      "tenant": "rb",
+      "site": "FRS",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Houlihan Lokey",
+      "ats": "workday",
+      "host": "hl.wd1.myworkdayjobs.com",
+      "tenant": "hl",
+      "site": "Campus",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Mizuho",
+      "ats": "workday",
+      "host": "mizuho.wd1.myworkdayjobs.com",
+      "tenant": "mizuho",
+      "site": "mizuhoamericas",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Goldman Sachs",
+      "ats": "oracle",
+      "host": "hdpc.fa.us2.oraclecloud.com",
+      "site": "LateralHiring",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Citizens Financial Group",
+      "ats": "oracle",
+      "host": "hcgn.fa.us2.oraclecloud.com",
+      "site": "CX_1",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Jefferies",
+      "ats": "oracle",
+      "host": "hdid.fa.us2.oraclecloud.com",
+      "site": "CX_1",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Lazard",
+      "ats": "oracle",
+      "host": "icbpjb.fa.ocs.oraclecloud.com",
+      "site": "LazardProfessionalCareers",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "AQR",
+      "ats": "greenhouse",
+      "token": "aqr",
+      "verified": true
+    },
+    {
+      "company": "Bridgewater",
+      "ats": "greenhouse",
+      "token": "bridgewater89",
+      "verified": true
+    },
+    {
+      "company": "ExodusPoint",
+      "ats": "greenhouse",
+      "token": "exoduspoint",
+      "verified": true
+    },
+    {
+      "company": "Flow Traders",
+      "ats": "greenhouse",
+      "token": "flowtraders",
+      "verified": true
+    },
+    {
+      "company": "Geneva Trading",
+      "ats": "greenhouse",
+      "token": "genevatrading",
+      "verified": true
+    },
+    {
+      "company": "Man Group",
+      "ats": "greenhouse",
+      "token": "mangroup",
+      "verified": true
+    },
+    {
+      "company": "Squarepoint Capital",
+      "ats": "greenhouse",
+      "token": "squarepointcapital",
+      "verified": true
+    },
+    {
+      "company": "TPG",
+      "ats": "greenhouse",
+      "token": "tpgcareers",
+      "verified": true
+    },
+    {
+      "company": "Virtu Financial",
+      "ats": "greenhouse",
+      "token": "virtu",
+      "verified": true
+    },
+    {
+      "company": "WorldQuant",
+      "ats": "greenhouse",
+      "token": "worldquant",
+      "verified": true
+    },
+    {
+      "company": "Tower Research",
+      "ats": "greenhouse",
+      "token": "towerresearchcapital",
+      "verified": true
+    },
+    {
+      "company": "SoFi",
+      "ats": "greenhouse",
+      "token": "sofi",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Chime",
+      "ats": "greenhouse",
+      "token": "chime",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Brex",
+      "ats": "greenhouse",
+      "token": "brex",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Block",
+      "ats": "greenhouse",
+      "token": "block",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Gemini",
+      "ats": "greenhouse",
+      "token": "gemini",
+      "verified": true
+    },
+    {
+      "company": "Nasdaq",
+      "ats": "greenhouse",
+      "token": "nasdaq",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Betterment",
+      "ats": "greenhouse",
+      "token": "betterment",
+      "verified": true
+    },
+    {
+      "company": "Carta",
+      "ats": "greenhouse",
+      "token": "carta",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Mercury",
+      "ats": "greenhouse",
+      "token": "mercury",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Belvedere Trading",
+      "ats": "lever",
+      "token": "belvederetrading",
+      "verified": true
+    },
+    {
+      "company": "Wealthfront",
+      "ats": "lever",
+      "token": "wealthfront",
+      "verified": true
+    },
+    {
+      "company": "Old Mission",
+      "ats": "ashby",
+      "token": "old-mission-capital",
+      "verified": true
+    },
+    {
+      "company": "Kraken",
+      "ats": "ashby",
+      "token": "kraken.com",
+      "verified": true
+    },
+    {
+      "company": "Plaid",
+      "ats": "ashby",
+      "token": "plaid",
+      "verified": true
+    },
+    {
+      "company": "Wells Fargo",
+      "ats": "workday",
+      "host": "wf.wd1.myworkdayjobs.com",
+      "tenant": "wf",
+      "site": "WellsFargoJobs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Bain Capital",
+      "ats": "workday",
+      "host": "baincapital.wd1.myworkdayjobs.com",
+      "tenant": "baincapital",
+      "site": "External_Public",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Carlyle",
+      "ats": "workday",
+      "host": "carlyle.wd1.myworkdayjobs.com",
+      "tenant": "carlyle",
+      "site": "Carlyle",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "1Password",
+      "ats": "ashby",
+      "token": "1password",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Snowflake",
+      "ats": "ashby",
+      "token": "snowflake",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "PlusAI",
+      "ats": "lever",
+      "token": "plus-2",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Aurora Innovation",
+      "ats": "ashby",
+      "token": "aurora-operations-inc",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Meshy",
+      "ats": "ashby",
+      "token": "meshy",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "CesiumAstro",
+      "ats": "lever",
+      "token": "CesiumAstro",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "SingleStore",
+      "ats": "greenhouse",
+      "token": "singlestore",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Duolingo",
+      "ats": "greenhouse",
+      "token": "duolingounirecruitment",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Brain Co.",
+      "ats": "ashby",
+      "token": "brainco",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Strava",
+      "ats": "ashby",
+      "token": "Strava",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Sigma Computing",
+      "ats": "greenhouse",
+      "token": "sigmacomputing",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "DriveWealth",
+      "ats": "ashby",
+      "token": "drivewealth",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Apptronik",
+      "ats": "greenhouse",
+      "token": "apptronik",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Rainmaker",
+      "ats": "lever",
+      "token": "make-rain",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Snorkel AI",
+      "ats": "greenhouse",
+      "token": "snorkelai",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Northwood Space",
+      "ats": "ashby",
+      "token": "NorthwoodSpace",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Revel",
+      "ats": "ashby",
+      "token": "revel",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "ONE Finance",
+      "ats": "ashby",
+      "token": "oneapp",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "OpenGov",
+      "ats": "ashby",
+      "token": "opengov",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Genesis Molecular AI",
+      "ats": "ashby",
+      "token": "genesis-molecular-ai",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Cohere",
+      "ats": "ashby",
+      "token": "cohere",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Triumph Labs",
+      "ats": "ashby",
+      "token": "triumph-arcade",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "True Anomaly",
+      "ats": "greenhouse",
+      "token": "trueanomalyinc",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Neuralink",
+      "ats": "greenhouse",
+      "token": "neuralink",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Lambda",
+      "ats": "ashby",
+      "token": "lambda",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Base Power",
+      "ats": "ashby",
+      "token": "base-power",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Kong",
+      "ats": "ashby",
+      "token": "kong",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Field AI",
+      "ats": "lever",
+      "token": "field-ai",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Persona",
+      "ats": "ashby",
+      "token": "persona",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Xaira Therapeutics",
+      "ats": "greenhouse",
+      "token": "xairatherapeutics",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Celonis",
+      "ats": "greenhouse",
+      "token": "celonis",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Abridge",
+      "ats": "ashby",
+      "token": "abridge",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Replit",
+      "ats": "ashby",
+      "token": "replit",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "General Matter",
+      "ats": "greenhouse",
+      "token": "generalmatter",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Ambrook",
+      "ats": "ashby",
+      "token": "ambrook",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Kodiak Robotics",
+      "ats": "greenhouse",
+      "token": "kodiak",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Rivet Industries",
+      "ats": "ashby",
+      "token": "rivet",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Bland AI",
+      "ats": "ashby",
+      "token": "bland",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "K2 Space",
+      "ats": "greenhouse",
+      "token": "k2spacecorporation",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Reflect Orbital",
+      "ats": "ashby",
+      "token": "reflect-orbital",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Neighbor",
+      "ats": "lever",
+      "token": "neighbor",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Vercel",
+      "ats": "greenhouse",
+      "token": "vercel",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Swarm Aero",
+      "ats": "ashby",
+      "token": "swarmaero",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Perchwell",
+      "ats": "ashby",
+      "token": "Perchwell",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Glean",
+      "ats": "greenhouse",
+      "token": "gleanwork",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Harvey",
+      "ats": "ashby",
+      "token": "harvey",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Niantic Spatial",
+      "ats": "ashby",
+      "token": "niantic-spatial",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Patreon",
+      "ats": "ashby",
+      "token": "patreon",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Crusoe",
+      "ats": "ashby",
+      "token": "crusoe",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Normal Computing",
+      "ats": "ashby",
+      "token": "normalcomputing",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Zus Health",
+      "ats": "ashby",
+      "token": "zus-health",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Rendezvous Robotics",
+      "ats": "greenhouse",
+      "token": "rendezvousrobotics",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "UiPath",
+      "ats": "ashby",
+      "token": "uipath",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "GoFundMe",
+      "ats": "greenhouse",
+      "token": "gofundme",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "d-Matrix",
+      "ats": "ashby",
+      "token": "d-Matrix",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Vestwell",
+      "ats": "greenhouse",
+      "token": "vestwell",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Everlaw",
+      "ats": "greenhouse",
+      "token": "everlaw",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Kikoff",
+      "ats": "greenhouse",
+      "token": "kikoff",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Cresta",
+      "ats": "greenhouse",
+      "token": "cresta",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Homebase",
+      "ats": "ashby",
+      "token": "homebase",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Nash",
+      "ats": "ashby",
+      "token": "Nash",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Wealth.com",
+      "ats": "ashby",
+      "token": "wealth-com",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "PlanetScale",
+      "ats": "greenhouse",
+      "token": "planetscale",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Anterior",
+      "ats": "ashby",
+      "token": "anterior",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "EarnIn",
+      "ats": "greenhouse",
+      "token": "earnin",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Applied Intuition",
+      "ats": "ashby",
+      "token": "applied",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Maxima",
+      "ats": "ashby",
+      "token": "maxima",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "1X",
+      "ats": "ashby",
+      "token": "1x",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Adaptive Security",
+      "ats": "ashby",
+      "token": "adaptivesecurity",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Deepgram",
+      "ats": "ashby",
+      "token": "deepgram",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Mistral AI",
+      "ats": "ashby",
+      "token": "mistral.ai",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Modal",
+      "ats": "ashby",
+      "token": "modal",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Redwood Materials",
+      "ats": "greenhouse",
+      "token": "redwoodmaterials",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Rho",
+      "ats": "ashby",
+      "token": "rho",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Sentry",
+      "ats": "ashby",
+      "token": "sentry",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Zip",
+      "ats": "ashby",
+      "token": "zip",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "The Browser Company",
+      "ats": "ashby",
+      "token": "the%20browser%20company",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Valon",
+      "ats": "ashby",
+      "token": "Valon",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Primer",
+      "ats": "ashby",
+      "token": "primer",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "CHAOS Industries",
+      "ats": "greenhouse",
+      "token": "chaosindustries",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Commure",
+      "ats": "ashby",
+      "token": "Commure",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Rilla",
+      "ats": "ashby",
+      "token": "rilla",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Antares Nuclear",
+      "ats": "ashby",
+      "token": "Antares",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Grow Therapy",
+      "ats": "ashby",
+      "token": "grow-therapy",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Clay",
+      "ats": "ashby",
+      "token": "claylabs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Range",
+      "ats": "ashby",
+      "token": "range",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Khan Academy",
+      "ats": "greenhouse",
+      "token": "khanacademy",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "TensorWave",
+      "ats": "ashby",
+      "token": "tensorwave",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Faire",
+      "ats": "greenhouse",
+      "token": "faire",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Assort Health",
+      "ats": "ashby",
+      "token": "assorthealth",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Allen Institute for AI",
+      "ats": "greenhouse",
+      "token": "thealleninstitute",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Braze",
+      "ats": "greenhouse",
+      "token": "braze",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Nubank",
+      "ats": "ashby",
+      "token": "nubank",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Hex",
+      "ats": "ashby",
+      "token": "hex",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Castelion",
+      "ats": "greenhouse",
+      "token": "castelioncorporation",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Path Robotics",
+      "ats": "greenhouse",
+      "token": "pathrobotics",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Nooks",
+      "ats": "ashby",
+      "token": "nooks",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Lightmatter",
+      "ats": "greenhouse",
+      "token": "lightmatter",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Neros",
+      "ats": "greenhouse",
+      "token": "nerostechnologies",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Gusto",
+      "ats": "greenhouse",
+      "token": "gusto",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "The Trade Desk",
+      "ats": "greenhouse",
+      "token": "thetradedesk",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "BlackEdge Capital",
+      "ats": "greenhouse",
+      "token": "blackedgecapital",
+      "verified": true
+    },
+    {
+      "company": "Gelber Group",
+      "ats": "greenhouse",
+      "token": "gelbergroup",
+      "verified": true
+    },
+    {
+      "company": "Engineers Gate",
+      "ats": "greenhouse",
+      "token": "engineersgate",
+      "verified": true
+    },
+    {
+      "company": "Vatic Investments",
+      "ats": "greenhouse",
+      "token": "vaticlabs",
+      "verified": true
+    },
+    {
+      "company": "Graviton",
+      "ats": "greenhouse",
+      "token": "gravitonresearchcapital",
+      "verified": true
+    },
+    {
+      "company": "Hyannis Port Research",
+      "ats": "greenhouse",
+      "token": "hyannisportresearch",
+      "verified": true
+    },
+    {
+      "company": "MEMX",
+      "ats": "greenhouse",
+      "token": "memx",
+      "verified": true
+    },
+    {
+      "company": "Viking Global",
+      "ats": "greenhouse",
+      "token": "vikingglobalinvestors",
+      "verified": true
+    },
+    {
+      "company": "Soros Fund Management",
+      "ats": "greenhouse",
+      "token": "familyoffice",
+      "verified": true
+    },
+    {
+      "company": "Bracebridge Capital",
+      "ats": "greenhouse",
+      "token": "bracebridgecapital",
+      "verified": true
+    },
+    {
+      "company": "DRW",
+      "ats": "greenhouse",
+      "token": "drwuniversityjobs",
+      "verified": true
+    },
+    {
+      "company": "Audax Group",
+      "ats": "greenhouse",
+      "token": "audaxgroup",
+      "verified": true
+    },
+    {
+      "company": "KBRA",
+      "ats": "greenhouse",
+      "token": "krollbondratingagency",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Linear",
+      "ats": "ashby",
+      "token": "linear",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Perplexity",
+      "ats": "ashby",
+      "token": "perplexity",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Airtable",
+      "ats": "greenhouse",
+      "token": "airtable",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Runway",
+      "ats": "ashby",
+      "token": "runway-ml",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "ElevenLabs",
+      "ats": "ashby",
+      "token": "elevenlabs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "LangChain",
+      "ats": "ashby",
+      "token": "langchain",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Supabase",
+      "ats": "ashby",
+      "token": "supabase",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Suno",
+      "ats": "ashby",
+      "token": "suno",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Cognition",
+      "ats": "ashby",
+      "token": "cognition",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Baseten",
+      "ats": "ashby",
+      "token": "baseten",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Reddit",
+      "ats": "greenhouse",
+      "token": "reddit",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Instacart",
+      "ats": "greenhouse",
+      "token": "instacart",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Lyft",
+      "ats": "greenhouse",
+      "token": "lyft",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Asana",
+      "ats": "greenhouse",
+      "token": "asana",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Samsara",
+      "ats": "greenhouse",
+      "token": "samsara",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Vanta",
+      "ats": "ashby",
+      "token": "vanta",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Watershed",
+      "ats": "ashby",
+      "token": "watershed",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Flexport",
+      "ats": "greenhouse",
+      "token": "flexport",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Checkr",
+      "ats": "greenhouse",
+      "token": "checkr",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Cockroach Labs",
+      "ats": "greenhouse",
+      "token": "cockroachlabs",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "MongoDB",
+      "ats": "greenhouse",
+      "token": "mongodb",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Datadog",
+      "ats": "greenhouse",
+      "token": "datadog",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Elastic",
+      "ats": "greenhouse",
+      "token": "elastic",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Roblox",
+      "ats": "greenhouse",
+      "token": "roblox",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Pinterest",
+      "ats": "greenhouse",
+      "token": "pinterest",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Dropbox",
+      "ats": "greenhouse",
+      "token": "dropbox",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Physical Intelligence",
+      "ats": "ashby",
+      "token": "physicalintelligence",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Clerk",
+      "ats": "ashby",
+      "token": "clerk",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "PostHog",
+      "ats": "ashby",
+      "token": "posthog",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Sardine",
+      "ats": "ashby",
+      "token": "sardine",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Alloy",
+      "ats": "greenhouse",
+      "token": "alloy",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Modern Treasury",
+      "ats": "ashby",
+      "token": "moderntreasury",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Rogo",
+      "ats": "ashby",
+      "token": "rogo",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Column",
+      "ats": "ashby",
+      "token": "column",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Kalshi",
+      "ats": "ashby",
+      "token": "kalshi",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Polymarket",
+      "ats": "ashby",
+      "token": "polymarket",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Alpaca",
+      "ats": "greenhouse",
+      "token": "alpaca",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Walleye Capital",
+      "ats": "greenhouse",
+      "token": "walleyecapital-external-students",
+      "verified": true
+    },
+    {
+      "company": "IEX",
+      "ats": "greenhouse",
+      "token": "iex-interns",
+      "verified": true
+    },
+    {
+      "company": "HPS Investment Partners",
+      "ats": "greenhouse",
+      "token": "hpsinterns",
+      "verified": true
+    },
+    {
+      "company": "Betterment",
+      "ats": "greenhouse",
+      "token": "bettermentcampusrecruiting",
+      "verified": true
+    },
+    {
+      "company": "Klaviyo",
+      "ats": "greenhouse",
+      "token": "klaviyocampus",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Riot Games",
+      "ats": "greenhouse",
+      "token": "riotgamesup",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Spotify",
+      "ats": "lever",
+      "token": "spotify",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Decagon",
+      "ats": "ashby",
+      "token": "decagon",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Together AI",
+      "ats": "greenhouse",
+      "token": "togetherai",
+      "verified": true,
+      "tech_only": true
     }
   ],
   "auto_boards_from_simplify": true,

@@ -23,10 +23,10 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-TITLE_RE = re.compile(r"\b(interns?|internships?|co-?ops?)\b", re.I)
+TITLE_RE = re.compile(r"\b(interns?|internships?|co-?ops?|summer analysts?)\b", re.I)  # banks say "Summer Analyst"
 EXCLUDE_RE = re.compile(
     r"\b(phd|ph\.d|mba|ms only|master'?s only|marketing|sales|legal|recruit|hr\b|"
-    r"design(er)?|finance intern|accounting)\b",
+    r"design(er)?|finance intern|accounting|returnship|high school)\b",
     re.I,
 )
 US_RE = re.compile(
@@ -68,6 +68,8 @@ BOARD_TECH_RE = re.compile(
     r"firmware|embedded|robotics|trading",
     re.I,
 )
+# Boards marked "tech_only" in watchlist.json (banks, startups) also keep engineering and research roles.
+TECH_ONLY_RE = re.compile(BOARD_TECH_RE.pattern + r"|engineer|research", re.I)
 STATE_VERSION = 2         # bump when seen.json keys change format
 MIGRATE_ALERT_DAYS = 14   # on the upgrade run, only alert roles newer than this
 STALE_DAYS = 7            # Workday/Oracle/UKG roles older than this are saved, not alerted
@@ -471,13 +473,14 @@ def normalize_key(job):
 
 # ---------- alerts ----------
 
-def tg_send(text):
+def tg_send(text, silent=False):
     """True once Telegram accepts (or permanently rejects) the message, False if it should be retried."""
     for _ in range(3):
         try:
             r = requests.post(
                 f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
-                json={"chat_id": TG_CHAT, "text": text[:4096], "disable_web_page_preview": True},
+                json={"chat_id": TG_CHAT, "text": text[:4096], "disable_web_page_preview": True,
+                      "disable_notification": silent},
                 timeout=TIMEOUT,
             )
         except requests.RequestException as e:
@@ -554,6 +557,18 @@ def notify(job, priority):
     return any(sent)
 
 
+def send_nothing_found(companies):
+    """Sent when a run has no new roles, so every run shows up in Telegram. Arrives without a sound."""
+    if companies:
+        text = f"Didn't find any new internships. Checked {companies} companies."
+    else:
+        text = "Couldn't check for internships this run: no job site answered."
+    if DRY_RUN or not (TG_TOKEN and TG_CHAT):
+        print("[STATUS] " + text)
+    else:
+        tg_send(text, silent=bool(companies))
+
+
 def main():
     watch = load_json(WATCHLIST, {})
     seen = load_json(SEEN, {"ids": []})
@@ -621,6 +636,7 @@ def main():
         fetched.add("simplify")
 
     from concurrent.futures import ThreadPoolExecutor
+    answered = set()  # companies whose board replied
     stats = {}  # ats -> [answered, rate limited, failed]
     with ThreadPoolExecutor(max_workers=16) as pool:
         futures = {pool.submit(fetch_board, b): b for b in boards}
@@ -642,8 +658,13 @@ def main():
             fetched.add(src)  # known from now on, even if it has no jobs yet
             if src in sweeping:
                 swept[src] = now
-            filtered = b.get("auto") and b["ats"] in ("workday", "oracle", "ukg")
-            jobs += [{**j, "_src": src} for j in rows if not filtered or BOARD_TECH_RE.search(j["title"])]
+            answered.add(b["company"].lower())
+            keep = None
+            if b.get("tech_only"):
+                keep = TECH_ONLY_RE
+            elif b.get("auto") and b["ats"] in ("workday", "oracle", "ukg"):
+                keep = BOARD_TECH_RE
+            jobs += [{**j, "_src": src} for j in rows if not keep or keep.search(j["title"])]
 
     new_sources = fetched - seen_sources
     new, this_run, stale = [], set(), 0
@@ -690,6 +711,8 @@ def main():
             failed += send_digest(new[MAX_ALERTS:])
         seen_ids -= {j["_key"] for j in failed}  # not delivered: try again next run
         print(f"{len(new) - len(failed)} new matching roles alerted.")
+        if not new:
+            send_nothing_found(len(answered))
         if failed:
             print(f"{len(failed)} alerts failed to send and will be retried next run.")
     if stale:

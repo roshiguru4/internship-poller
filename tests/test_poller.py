@@ -129,6 +129,9 @@ def test_keys():
     assert key("https://a.wd5.myworkdayjobs.com/S/job/X/T_R-12") != key("https://a.wd5.myworkdayjobs.com/S/job/X/T_R-13")
     for title in ("Software Interns 2027", "Summer Internships", "SWE Co-ops"):
         assert poller.is_target_title(title), title
+    for title in ("Software Engineer", "Technology Analyst", "New Grad Software Engineer", "Internal Tools Engineer",
+                  "Returnship Program, Seasonal Intern", "High School Technology Internship"):
+        assert not poller.is_target_title(title), title
 
 
 class Web:
@@ -161,12 +164,16 @@ class Web:
         if "telegram" in url:
             if self.tg_status == "down":
                 raise poller.requests.ConnectionError("boom")
-            self.sent.append(kw["json"]["text"])
+            if kw["json"]["text"].startswith(("Didn't find", "Couldn't check")):
+                self.status.append((kw["json"]["text"], kw["json"]["disable_notification"]))
+            else:
+                assert not kw["json"]["disable_notification"]
+                self.sent.append(kw["json"]["text"])
             return self.reply({}, self.tg_status)
         raise AssertionError(url)
 
     def run(self, tmp):
-        self.sent = []
+        self.sent, self.status = [], []
         poller.WATCHLIST, poller.SEEN = tmp / "watchlist.json", tmp / "seen.json"
         with mock.patch.object(poller.requests, "get", self.get), mock.patch.object(poller.requests, "post", self.post), \
              mock.patch.object(poller.time, "sleep", lambda s: None), mock.patch.multiple(
@@ -245,7 +252,30 @@ def test_new_boards(tmp_path=None):
     print("NEW BOARD TESTS PASSED")
 
 
+def test_every_run_reports_and_tech_only(tmp_path=None):
+    tmp = Path(tmp_path or "/tmp/poller_test3")
+    tmp.mkdir(exist_ok=True)
+    board = {"company": "Bank", "ats": "workday", "host": "b.wd1.myworkdayjobs.com", "tenant": "b", "site": "S", "tech_only": True}
+    (tmp / "watchlist.json").write_text(json.dumps({"include_simplify": True, "boards": [board]}))
+    (tmp / "seen.json").write_text(json.dumps({"version": 2, "sources": ["simplify", "wd:b/s"], "ids": ["x"]}))
+    web = Web()
+    assert web.run(tmp) == []
+    assert web.status == [("Didn't find any new internships. Checked 1 companies.", True)], web.status
+
+    web.wd = [{"title": t, "externalPath": f"/job/Austin/T_R4000{i}", "locationsText": "Austin", "postedOn": "Posted Today"}
+              for i, t in enumerate(("2027 Technology Summer Analyst", "Platform Engineer Intern", "Wealth Management Intern"))]
+    assert sorted(web.run(tmp)) == ["Bank: 2027 Technology Summer Analyst", "Bank: Platform Engineer Intern"]
+    assert web.status == []  # a run with alerts doesn't also say nothing was found
+
+    web.wd_status = 500
+    with mock.patch.object(Resp, "raise_for_status", lambda s: (_ for _ in ()).throw(poller.requests.HTTPError("500"))):
+        web.run(tmp)
+    assert web.status and web.status[0][0].startswith("Couldn't check") and web.status[0][1] is False
+    print("STATUS TESTS PASSED")
+
+
 if __name__ == "__main__":
     test_all()
     test_keys()
     test_new_boards()
+    test_every_run_reports_and_tech_only()
