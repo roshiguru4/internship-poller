@@ -38,4 +38,13 @@ jobs:
           git config user.email "poller-bot@users.noreply.github.com"
           git add seen.json
           git diff --cached --quiet || git commit -m "update seen jobs"
+          git pull --rebase
           git push
+
+      - name: Ping healthcheck
+        continue-on-error: true   # a failed ping must not fail the job
+        env:
+          HC_URL: ${{ secrets.HC_URL }}
+        run: |
+          if [ -z "$HC_URL" ]; then echo "HC_URL not set, skipping ping"; exit 0; fi
+          curl -fsS -m 10 --retry 3 "$HC_URL"
