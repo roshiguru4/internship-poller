@@ -1,5 +1,5 @@
 {
-  "_readme": "Boards listed here are always checked. With auto_boards_from_simplify on, the poller also checks every Greenhouse/Lever/Ashby board of any company that has a 2027 tech internship on Simplify (tokens taken from real job links). Add a token to auto_skip_tokens to mute a company. ats = greenhouse | lever | ashby | workday.",
+  "_readme": "Boards listed here are always checked. With auto_boards_from_simplify on, the poller also checks every Greenhouse/Lever/Ashby board of any company that has a 2027 tech internship on Simplify (tokens taken from real job links). Add a token to auto_skip_tokens to mute a company. ats = greenhouse | lever | ashby | workday. auto_limits caps how many auto-found boards of one type are checked: raise workday once the Actions log shows few rate limits.",
   "include_simplify": true,
   "dream_companies": [
     "Optiver",
@@ -179,7 +179,14 @@
   "auto_ats": [
     "greenhouse",
     "lever",
-    "ashby"
+    "ashby",
+    "workday",
+    "oracle",
+    "ukg"
   ],
+  "auto_limits": {
+    "workday": 20
+  },
+  "include_amazon": true,
   "auto_skip_tokens": []
 }

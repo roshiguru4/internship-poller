@@ -105,5 +105,147 @@ def test_all(tmp_path=None):
     print("ALL TESTS PASSED:", titles)
 
 
+def key(url):
+    return poller.normalize_key({"url": url, "id": "x"})
+
+
+def test_keys():
+    # different jobs on one page must not share a key
+    assert key("https://stripe.com/jobs/search?gh_jid=1") != key("https://stripe.com/jobs/search?gh_jid=2")
+    u = "https://recruiting.ultipro.com/A/JobBoard/b/OpportunityDetail?opportunityId="
+    assert key(u + "1") != key(u + "2")
+    assert key("https://z.applytojob.com/apply/aa/X") != key("https://z.applytojob.com/apply/bb/Y")
+    # one job linked several ways must share a key
+    same = [
+        ("https://stripe.com/jobs/search?gh_jid=77", "https://job-boards.greenhouse.io/stripe/jobs/77?gh_src=q"),
+        ("https://boards.greenhouse.io/embed/job_app?for=x&token=77", "https://boards.greenhouse.io/x/jobs/77"),
+        ("https://a.wd5.myworkdayjobs.com/S/job/Boston/SWE-Intern_JR12345-1",
+         "https://a.wd5.myworkdayjobs.com/en-US/S/job/Boston/SWE-Intern_JR12345/apply/autofillWithResume"),
+        ("https://amazon.jobs/en/jobs/123/swe-intern", "https://www.amazon.jobs/en/jobs/123/swe-intern"),
+        ("https://jobs.lever.co/c/abc/apply", "https://jobs.lever.co/c/abc?utm_source=Simplify"),
+    ]
+    for a, b in same:
+        assert key(a) == key(b), (key(a), key(b))
+    assert key("https://a.wd5.myworkdayjobs.com/S/job/X/T_R-12") != key("https://a.wd5.myworkdayjobs.com/S/job/X/T_R-13")
+    for title in ("Software Interns 2027", "Summer Internships", "SWE Co-ops"):
+        assert poller.is_target_title(title), title
+
+
+class Web:
+    """Programmable fake network for the new board types."""
+
+    def __init__(self):
+        self.simplify, self.wd, self.wd_status, self.sent, self.tg_status = [], [], 200, [], 200
+        self.oracle, self.ukg, self.amazon = [], [], []
+
+    def reply(self, data, status=200, headers=None):
+        r = Resp(data)
+        r.status_code, r.ok, r.headers, r.text = status, status < 400, headers or {}, str(data)
+        return r
+
+    def get(self, url, **kw):
+        if "SimplifyJobs" in url:
+            return self.reply(self.simplify)
+        if "oraclecloud" in url:
+            assert "siteNumber=CX_1,limit=200" in url
+            return self.reply({"items": [{"requisitionList": self.oracle}]})
+        if "amazon.jobs" in url:
+            return self.reply({"jobs": self.amazon})
+        raise AssertionError(url)
+
+    def post(self, url, **kw):
+        if "myworkdayjobs" in url:
+            return self.reply({"jobPostings": self.wd}, self.wd_status, {"cf-mitigated": "challenge"} if self.wd_status == 429 else {})
+        if "ultipro" in url:
+            return self.reply({"opportunities": self.ukg})
+        if "telegram" in url:
+            if self.tg_status == "down":
+                raise poller.requests.ConnectionError("boom")
+            self.sent.append(kw["json"]["text"])
+            return self.reply({}, self.tg_status)
+        raise AssertionError(url)
+
+    def run(self, tmp):
+        self.sent = []
+        poller.WATCHLIST, poller.SEEN = tmp / "watchlist.json", tmp / "seen.json"
+        with mock.patch.object(poller.requests, "get", self.get), mock.patch.object(poller.requests, "post", self.post), \
+             mock.patch.object(poller.time, "sleep", lambda s: None), mock.patch.multiple(
+                 poller, NTFY_TOPIC="", TG_TOKEN="T", TG_CHAT="1", DRY_RUN=False):
+            poller.main()
+        return [t.split("\n")[0].replace("\u2b50 ", "") for t in self.sent]
+
+
+def listing(i, company, title, url, days=0, **kw):
+    return {"id": i, "company_name": company, "title": title, "url": url, "locations": ["Austin, TX"], "active": True,
+            "is_visible": True, "category": "Software", "terms": ["Summer 2027"],
+            "date_posted": poller.time.time() - days * 86400, **kw}
+
+
+def test_new_boards(tmp_path=None):
+    tmp = Path(tmp_path or "/tmp/poller_test2")
+    tmp.mkdir(exist_ok=True)
+    watch = {"include_simplify": True, "auto_boards_from_simplify": True, "include_amazon": True, "boards": [],
+             "auto_ats": ["workday", "oracle", "ukg"], "auto_limits": {"workday": 1}}
+    (tmp / "watchlist.json").write_text(json.dumps(watch))
+    # state saved by the old version: Stripe's page seen without a job ID, one Workday link, one Rubrik-style link
+    (tmp / "seen.json").write_text(json.dumps({"sources": ["simplify"], "ids": [
+        "https://stripe.com/jobs/search", "https://w.wd1.myworkdayjobs.com/s/job/austin/old-intern_r12345",
+        "https://rubrik.com/job.55"]}))
+    web = Web()
+    uid = "0" * 8 + "-0000-0000-0000-" + "0" * 12
+    web.simplify = [
+        listing("1", "Stripe", "SWE Intern", "https://stripe.com/jobs/search?gh_jid=1", 2),
+        listing("2", "Stripe", "Old SWE Intern", "https://stripe.com/jobs/search?gh_jid=2", 60),
+        listing("3", "Rubrik", "SWE Intern", "https://rubrik.com/job.55?gh_jid=55", 2),
+        listing("4", "WdCo", "Old Intern", "https://w.wd1.myworkdayjobs.com/S/job/Austin/Old-Intern_R12345", 2),
+        listing("5", "OrCo", "Data Intern", "https://o.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/500", 1),
+        listing("6", "UkCo", "Software Intern", f"https://recruiting.ultipro.com/U1/JobBoard/{uid}/OpportunityDetail?opportunityId=u1", 1),
+        listing("7", "Honeywell", "Full Stack Intern", "https://h/7", 1, category="Hardware"),
+        listing("8", "Honeywell", "Mechanical Intern", "https://h/8", 1, category="Hardware"),
+    ]
+    web.wd = [{"title": "Nursing Intern", "externalPath": "/job/Austin/Nursing-Intern_R20000", "locationsText": "Austin", "postedOn": "Posted Today"}]
+    first = web.run(tmp)
+    assert sorted(first) == ["Honeywell: Full Stack Intern", "OrCo: Data Intern", "Stripe: SWE Intern", "UkCo: Software Intern"], first
+    assert web.run(tmp) == []
+
+    # new roles on each board alert once; stale, foreign and non-technical ones don't
+    wd = lambda t, p, loc="Austin", when="Posted Today": {"title": t, "externalPath": p, "locationsText": loc, "postedOn": when}
+    web.wd += [wd("Software Engineer Interns", "/job/Austin/SWE_R30001"),
+               wd("Data Intern", "/job/Austin/Stale_R30002", when="Posted 30+ Days Ago"),
+               wd("Data Intern", "/job/Taipei-Taiwan/TW_R30003", loc="2 Locations"),
+               wd("Pharmacy Intern", "/job/Austin/Ph_R30004")]
+    today = poller.datetime.now()
+    web.oracle = [{"Id": "501", "Title": "Machine Learning Intern", "PrimaryLocation": "Dallas, TX, United States", "PostedDate": today.strftime("%Y-%m-%d")}]
+    web.ukg = [{"Id": "u2", "Title": "IT Intern", "PostedDate": today.isoformat(), "Locations": [{"Address": {"City": "Ames", "State": {"Code": "IA"}}}]}]
+    web.amazon = [{"id_icims": "9", "title": "Software Dev Engineer Intern", "normalized_location": "Seattle, Washington, USA",
+                   "job_path": "/en/jobs/9/sde", "posted_date": today.strftime("%B  %d, %Y")}]
+    web.simplify.append(listing("9", "Amazon", "SDE Intern", "https://amazon.jobs/en/jobs/9/sde"))
+    got = web.run(tmp)
+    assert len(got) == 4 and {g.split(":")[0] for g in got} == {"WdCo", "OrCo", "UkCo", "Amazon"}, got
+    assert web.run(tmp) == []
+
+    # Telegram down: nothing is lost, the alert goes out on the next run
+    web.simplify.append(listing("10", "LateCo", "SWE Intern", "https://late/1"))
+    web.tg_status = "down"
+    assert web.run(tmp) == []
+    web.tg_status = 200
+    assert web.run(tmp) == ["LateCo: SWE Intern"]
+
+    # more than 25 at once: every role still reaches the phone
+    web.simplify += [listing(f"b{i}", "Bulk", f"SWE Intern {i}", f"https://bulk/{i}") for i in range(90)]
+    web.run(tmp)
+    assert all(any(f"https://bulk/{i}" in line.split() for t in web.sent for line in t.split("\n")) for i in range(90))
+
+    # a bot challenge pauses the board instead of retrying it
+    web.wd_status = 429
+    web.run(tmp)
+    assert "wd:w/s" in json.loads((tmp / "seen.json").read_text())["paused"]
+    web.post, old = (lambda url, **kw: (_ for _ in ()).throw(AssertionError("polled while paused")) if "myworkday" in url else old(url, **kw)), web.post
+    web.run(tmp)
+    print("NEW BOARD TESTS PASSED")
+
+
 if __name__ == "__main__":
     test_all()
+    test_keys()
+    test_new_boards()
