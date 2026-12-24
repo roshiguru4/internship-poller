@@ -139,7 +139,7 @@ class Web:
 
     def __init__(self):
         self.simplify, self.wd, self.wd_status, self.sent, self.tg_status = [], [], 200, [], 200
-        self.oracle, self.ukg, self.amazon = [], [], []
+        self.oracle, self.ukg, self.amazon, self.applyguy = [], [], [], []
 
     def reply(self, data, status=200, headers=None):
         r = Resp(data)
@@ -149,6 +149,8 @@ class Web:
     def get(self, url, **kw):
         if "SimplifyJobs" in url:
             return self.reply(self.simplify)
+        if "ApplyGuy" in url:
+            return self.reply({"jobs": self.applyguy})
         if "oraclecloud" in url:
             assert "siteNumber=CX_1,limit=200" in url
             return self.reply({"items": [{"requisitionList": self.oracle}]})
@@ -267,6 +269,27 @@ def test_every_run_reports_and_tech_only(tmp_path=None):
     assert sorted(web.run(tmp)) == ["Bank: 2027 Technology Summer Analyst", "Bank: Platform Engineer Intern"]
     assert web.status == []  # a run with alerts doesn't also say nothing was found
 
+    assert web.run(tmp) == [] and web.status == []  # a message just went out, so stay quiet
+
+    def later():  # pretend the last message was 10 minutes ago
+        s = json.loads((tmp / "seen.json").read_text())
+        (tmp / "seen.json").write_text(json.dumps({**s, "last_message": s["last_message"] - 600}))
+
+    # Apply Guy: recent technical internships alert from the very first run, everything else stays quiet
+    (tmp / "watchlist.json").write_text(json.dumps({"include_simplify": True, "include_applyguy": True, "boards": [board]}))
+    day = lambda n: poller.datetime.fromtimestamp(poller.time.time() - n * 86400).strftime("%Y-%m-%d")
+    ag = lambda i, title, days=1, loc="Austin, TX", season="Summer 2027", url=None: {
+        "id": str(i), "company": "AG", "title": title, "location": loc, "season": season, "posted": day(days),
+        "url": "https://applyguy.ai/x", "listingUrl": url or f"https://ag/{i}"}
+    web.applyguy = [ag(1, "Software Engineer Intern"), ag(2, "Software Engineer Intern", 20), ag(3, "Software Engineer"),
+                    ag(4, "Brand Intern"), ag(5, "Data Intern", loc="London, UK"), ag(6, "Data Intern", season="Fall 2026"),
+                    ag(7, "Platform Engineer Intern", url="https://b.wd1.myworkdayjobs.com/S/job/Austin/T_R40001")]
+    assert web.run(tmp) == ["AG: Software Engineer Intern"]
+    assert "https://ag/1" in web.sent[0]
+    later()
+    assert web.run(tmp) == [] and len(web.status) == 1
+
+    later()
     web.wd_status = 500
     with mock.patch.object(Resp, "raise_for_status", lambda s: (_ for _ in ()).throw(poller.requests.HTTPError("500"))):
         web.run(tmp)

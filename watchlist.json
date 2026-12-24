@@ -1992,5 +1992,6 @@
     "workday": 20
   },
   "include_amazon": true,
+  "include_applyguy": true,
   "auto_skip_tokens": []
 }

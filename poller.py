@@ -73,6 +73,7 @@ TECH_ONLY_RE = re.compile(BOARD_TECH_RE.pattern + r"|engineer|research", re.I)
 STATE_VERSION = 2         # bump when seen.json keys change format
 MIGRATE_ALERT_DAYS = 14   # on the upgrade run, only alert roles newer than this
 STALE_DAYS = 7            # Workday/Oracle/UKG roles older than this are saved, not alerted
+STATUS_SECONDS = 480      # "nothing found" goes out about every 10 min, even when runs are 5 min apart
 SWEEP_SECONDS = 3600      # full Workday "intern" search at most this often per board
 
 
@@ -369,6 +370,30 @@ def simplify_jobs(data):
     return out
 
 
+# Apply Guy's public list (CC BY 4.0), refreshed every 10 minutes. Covers some companies whose own sites block us.
+APPLYGUY_URL = "https://raw.githubusercontent.com/ApplyGuy/2027-Internships/HEAD/data/internships.json"
+
+
+def fetch_applyguy():
+    r = requests.get(APPLYGUY_URL, headers=HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    out = []
+    for j in r.json()["jobs"]:
+        season = j.get("season") or ""
+        if "2026" in season or not j.get("listingUrl") or not TECH_ONLY_RE.search(j.get("title") or ""):
+            continue
+        out.append({
+            "id": f"applyguy:{j.get('id')}",
+            "company": j.get("company") or "",
+            "title": j["title"],
+            "location": j.get("location") or "",
+            "url": j["listingUrl"],
+            "_ts": _iso_ts(j.get("posted")),
+            "_skip_stale": True,
+        })
+    return out
+
+
 def fetch_simplify():  # kept for backwards compatibility
     return simplify_jobs(fetch_simplify_raw())
 
@@ -576,6 +601,7 @@ def main():
     seen_sources = set(seen.get("sources", []))
     paused = dict(seen.get("paused", {}))  # board -> time it may be tried again
     swept = dict(seen.get("swept", {}))    # workday board -> last full search
+    last_message = seen.get("last_message", 0)
     now = time.time()
     first_run = not seen_ids and not seen_sources  # seed silently so you don't get 500 alerts at once
     upgrading = not first_run and seen.get("version", 1) < STATE_VERSION
@@ -666,6 +692,13 @@ def main():
                 keep = BOARD_TECH_RE
             jobs += [{**j, "_src": src} for j in rows if not keep or keep.search(j["title"])]
 
+    # last, so a role that is also on Simplify or a company board keeps that nicer company name
+    if watch.get("include_applyguy"):
+        try:
+            jobs += [{**j, "_src": "applyguy"} for j in fetch_applyguy()]
+        except Exception as e:
+            failures.append(f"Apply Guy: {e}")
+
     new_sources = fetched - seen_sources
     new, this_run, stale = [], set(), 0
     for j in jobs:
@@ -711,8 +744,11 @@ def main():
             failed += send_digest(new[MAX_ALERTS:])
         seen_ids -= {j["_key"] for j in failed}  # not delivered: try again next run
         print(f"{len(new) - len(failed)} new matching roles alerted.")
-        if not new:
+        if new:
+            last_message = now
+        elif now - last_message >= STATUS_SECONDS:
             send_nothing_found(len(answered))
+            last_message = now
         if failed:
             print(f"{len(failed)} alerts failed to send and will be retried next run.")
     if stale:
@@ -722,6 +758,7 @@ def main():
     SEEN.write_text(json.dumps({
         "version": STATE_VERSION, "sources": sorted(seen_sources),
         "paused": {k: int(v) for k, v in sorted(paused.items())},
+        "last_message": int(last_message),
         "swept": {k: int(v) for k, v in sorted(swept.items())},
         "ids": sorted(seen_ids),
     }, indent=0))
