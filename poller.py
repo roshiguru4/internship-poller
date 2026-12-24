@@ -45,7 +45,10 @@ NON_US_RE = re.compile(
     re.I,
 )
 
-HEADERS = {"User-Agent": "internship-poller/1.0 (personal job alerts)"}
+HEADERS = {
+    "User-Agent": "internship-poller/1.0 (personal job alerts)",
+    "Accept-Encoding": "gzip, deflate",  # some zstandard installs can't decode Amazon's zstd replies
+}
 TIMEOUT = 20
 
 
