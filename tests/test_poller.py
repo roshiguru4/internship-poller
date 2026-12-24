@@ -126,6 +126,15 @@ def test_keys():
     ]
     for a, b in same:
         assert key(a) == key(b), (key(a), key(b))
+    for a, b in [
+        ("https://www.google.com/about/careers/applications/jobs/results/123-swe-intern?q=x",
+         "https://www.google.com/about/careers/applications/jobs/results/123"),
+        ("https://jobs.apple.com/en-us/details/200683925-0836/swe-intern", "https://jobs.apple.com/en-us/details/200683925"),
+        ("https://jobs.smartrecruiters.com/LinkedIn3/744-swe-intern", "https://jobs.smartrecruiters.com/LinkedIn3/744"),
+        ("https://careers.twosigma.com/careers/JobDetail/New-York-SWE/14016", "https://twosigma.avature.net/careers/JobDetail/14016"),
+    ]:
+        assert key(a) == key(b), (key(a), key(b))
+        assert key(a) != key(b + "9")
     assert key("https://a.wd5.myworkdayjobs.com/S/job/X/T_R-12") != key("https://a.wd5.myworkdayjobs.com/S/job/X/T_R-13")
     for title in ("Software Interns 2027", "Summer Internships", "SWE Co-ops"):
         assert poller.is_target_title(title), title
@@ -297,7 +306,49 @@ def test_every_run_reports_and_tech_only(tmp_path=None):
     print("STATUS TESTS PASSED")
 
 
+def test_own_sites():
+    """Readers for companies with their own job site, fed small copies of the real page shapes."""
+    google = [["11", "SWE Intern, Summer 2027", "", 0, 0, 0, 0, "Google", "en-US", [["Mountain View, CA, USA"]]]]
+    apple = json.dumps(json.dumps({"loaderData": {"search": {"searchResults": [
+        {"positionId": "22", "postingTitle": "Software Internships", "locations": [{"name": "Cupertino"}]}]}}}))
+    card = ('<article><h3><a class="link" href="https://careers.twosigma.com/careers/JobDetail/NY-SWE/33"> SWE Intern &amp; More </a>'
+            '</h3><span>United States - NY New York</span><a href="https://careers.twosigma.com/careers/JobDetail/NY-SWE/33">View role</a></article>')
+    pages = {
+        "google.com": f"AF_initDataCallback({{key: 'ds:1', hash: '2', data:{json.dumps([google, None, 1, 20])}, sideChannel: {{}}}});",
+        "jobs.apple.com": f"window.__staticRouterHydrationData = JSON.parse({apple});",
+        "twosigma": card,
+        "microsoft": {"data": {"positions": [{"id": 44, "name": "SWE Intern", "standardizedLocations": ["Redmond, WA, US"], "postedTs": 5}]}},
+        "netflix": {"positions": [{"id": 55, "name": "SWE Intern", "location": "Los Gatos, California", "t_create": 5}]},
+        "smartrecruiters": {"content": [{"id": "66", "name": "SWE Intern", "releasedDate": "2026-12-20T00:00:00.000Z",
+                                         "location": {"city": "Sunnyvale", "region": "CA", "country": "us"}}]},
+    }
+
+    def get(url, **kw):
+        page = next(v for k, v in pages.items() if k in url)
+        r = Resp(page)
+        r.text, r.headers, r.status_code = page if isinstance(page, str) else "", {}, 200
+        return r
+
+    with mock.patch.object(poller.requests, "get", get), mock.patch.object(poller.time, "sleep", lambda s: None):
+        got = [poller.fetch_google(), poller.fetch_apple(), poller.fetch_avature("Two Sigma", "https://careers.twosigma.com/careers/OpenRoles/intern"),
+               poller.fetch_microsoft(), poller.fetch_netflix(), poller.fetch_smartrecruiters("LinkedIn", "LinkedIn3")]
+        assert [len(g) for g in got] == [1] * 6, got
+        assert [g[0]["url"].split("/")[-1] for g in got] == ["11", "22", "33", "44", "55", "66"]
+        assert got[2][0]["title"] == "SWE Intern & More" and got[2][0]["location"] == "United States - NY New York"
+        assert got[5][0]["location"] == "Sunnyvale, CA, US"
+        # a redesigned page must show up as a failure, not as "no jobs"
+        pages.update({"google.com": "<html></html>", "jobs.apple.com": "<html></html>"})
+        for broken in (poller.fetch_google, poller.fetch_apple):
+            try:
+                broken()
+                raise AssertionError(broken)
+            except ValueError:
+                pass
+    print("OWN SITE TESTS PASSED")
+
+
 if __name__ == "__main__":
+    test_own_sites()
     test_all()
     test_keys()
     test_new_boards()

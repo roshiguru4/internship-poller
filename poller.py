@@ -3,6 +3,7 @@ and pushes new internship postings to your phone via ntfy.
 
 Runs on GitHub Actions every 10 minutes. State lives in seen.json.
 """
+import html
 import json
 import os
 import re
@@ -23,7 +24,7 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-TITLE_RE = re.compile(r"\b(interns?|internships?|co-?ops?|summer analysts?)\b", re.I)  # banks say "Summer Analyst"
+TITLE_RE = re.compile(r"\b(interns?|internships?|co-?ops?|summer analysts?|student researchers?)\b", re.I)  # bank and Google names for interns
 EXCLUDE_RE = re.compile(
     r"\b(phd|ph\.d|mba|ms only|master'?s only|marketing|sales|legal|recruit|hr\b|"
     r"design(er)?|finance intern|accounting|returnship|high school)\b",
@@ -315,6 +316,136 @@ def fetch_amazon():
     return out
 
 
+def fetch_google():
+    """Google Careers has no public API; the search page carries its results as embedded JSON."""
+    r = requests.get("https://www.google.com/about/careers/applications/jobs/results/",
+                     params={"employment_type": "INTERN", "location": "United States", "sort_by": "date"},
+                     headers=HEADERS, timeout=TIMEOUT)
+    r.raise_for_status()
+    m = re.search(r"AF_initDataCallback\(\{key: 'ds:1'.*?data:(\[.*?\]), sideChannel", r.text, re.S)
+    if not m:
+        raise ValueError("page layout changed")
+    return [{
+        "id": f"google:{j[0]}",
+        "company": "Google",
+        "title": j[1] or "",
+        "location": "; ".join(x[0] for x in j[9] or []),
+        "url": f"https://www.google.com/about/careers/applications/jobs/results/{j[0]}",
+    } for j in json.loads(m[1])[0] or []]
+
+
+def fetch_apple():
+    out = []
+    for page in (1, 2):
+        r = requests.get("https://jobs.apple.com/en-us/search",
+                         params={"team": "internships-STDNT-INTRN", "location": "united-states-USA",
+                                 "sort": "newest", "page": page}, headers=HEADERS, timeout=TIMEOUT)
+        r.raise_for_status()
+        m = re.search(r'__staticRouterHydrationData = JSON\.parse\((".*?")\);', r.text, re.S)
+        if not m:
+            raise ValueError("page layout changed")
+        rows = json.loads(json.loads(m[1]))["loaderData"]["search"]["searchResults"]
+        for j in rows:
+            out.append({
+                "id": f"apple:{j['positionId']}",
+                "company": "Apple",
+                "title": j.get("postingTitle") or "",
+                "location": "; ".join(x.get("name") or "" for x in j.get("locations") or []),
+                "url": f"https://jobs.apple.com/en-us/details/{j['positionId']}",
+            })
+        if len(rows) < 20:
+            break
+        time.sleep(0.5)
+    return out
+
+
+def fetch_microsoft():
+    """One page, newest first. Microsoft limits quick repeat requests, so watchlist.json also spaces out its runs."""
+    data = _check(requests.get(
+        "https://apply.careers.microsoft.com/api/pcsx/search",
+        params={"domain": "microsoft.com", "query": "intern", "location": "United States",
+                "start": 0, "sort_by": "timestamp"}, headers=HEADERS, timeout=TIMEOUT))
+    return [{
+        "id": f"microsoft:{j['id']}",
+        "company": "Microsoft",
+        "title": j.get("name") or "",
+        "location": "; ".join(j.get("standardizedLocations") or j.get("locations") or []),
+        "url": f"https://apply.careers.microsoft.com/careers/job/{j['id']}",
+        "_ts": j.get("postedTs") or 0,
+    } for j in (data.get("data") or {}).get("positions") or []]
+
+
+def fetch_netflix():
+    data = _check(requests.get("https://explore.jobs.netflix.net/api/apply/v2/jobs",
+                               params={"domain": "netflix.com", "query": "intern", "sort_by": "new"},
+                               headers=HEADERS, timeout=TIMEOUT))
+    return [{
+        "id": f"netflix:{j['id']}",
+        "company": "Netflix",
+        "title": j.get("name") or "",
+        "location": j.get("location") or "",
+        "url": f"https://explore.jobs.netflix.net/careers/job/{j['id']}",
+        "_ts": j.get("t_create") or 0,
+    } for j in data.get("positions") or []]
+
+
+def fetch_avature(company, search):
+    """`search` is the company's Avature search page for "intern", e.g. .../careers/SearchJobs/intern"""
+    out, got = [], set()
+    for _ in range(3):
+        r = requests.get(search, params={"jobOffset": len(got)} if got else None, headers=HEADERS, timeout=TIMEOUT)
+        r.raise_for_status()
+        cards = re.findall(r"<article.*?</article>", r.text, re.S)
+        if not cards and not got and "JobDetail" in r.text:
+            raise ValueError("page layout changed")
+        fresh = 0
+        for card in cards:
+            m = re.search(r'href="([^"]*/JobDetail/[^"]*?(\d+))"[^>]*>\s*([^<]+?)\s*<', card)
+            if not m or m[2] in got:
+                continue
+            got.add(m[2])
+            fresh += 1
+            text = [x for x in (html.unescape(s).strip() for s in re.findall(r">([^<>]+)<", card)) if x]
+            title = html.unescape(m[3])
+            after = text[text.index(title) + 1:] if title in text else []
+            out.append({
+                "id": f"avature:{company}:{m[2]}",
+                "company": company,
+                "title": title,
+                "location": after[0] if after and after[0] not in ("Apply", "Save", "View role") else "",
+                "url": m[1],
+            })
+        if not fresh:
+            break
+        time.sleep(0.5)
+    return out
+
+
+def fetch_smartrecruiters(company, token):
+    data = _check(requests.get(f"https://api.smartrecruiters.com/v1/companies/{token}/postings",
+                               params={"q": "intern", "country": "us", "limit": 100},
+                               headers=HEADERS, timeout=TIMEOUT))
+    out = []
+    for j in data.get("content") or []:
+        loc = j.get("location") or {}
+        out.append({
+            "id": f"sr:{token}:{j['id']}",
+            "company": company,
+            "title": j.get("name") or "",
+            "location": loc.get("fullLocation") or ", ".join(
+                x for x in (loc.get("city"), loc.get("region"), (loc.get("country") or "").upper()) if x),
+            "url": f"https://jobs.smartrecruiters.com/{token}/{j['id']}",
+            "_ts": _iso_ts(j.get("releasedDate")),
+            "_skip_stale": True,
+        })
+    return out
+
+
+# companies with their own job site: ats name in watchlist.json -> reader
+OWN_SITES = {"amazon": fetch_amazon, "google": fetch_google, "apple": fetch_apple,
+             "microsoft": fetch_microsoft, "netflix": fetch_netflix}
+
+
 SIMPLIFY_URLS = [
     "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json",
     "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/main/.github/scripts/listings.json",
@@ -402,6 +533,7 @@ BOARD_PATTERNS = {
     "greenhouse": re.compile(r"(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io/(?:embed/job_app\?for=)?([A-Za-z0-9_-]+)"),
     "lever": re.compile(r"jobs\.lever\.co/([A-Za-z0-9_.-]+)"),
     "ashby": re.compile(r"jobs\.ashbyhq\.com/([A-Za-z0-9_.%-]+)"),
+    "smartrecruiters": re.compile(r"jobs\.smartrecruiters\.com/([A-Za-z0-9_-]+)/\d"),
 }
 
 
@@ -422,8 +554,12 @@ def board_src(b):
         return f"orc:{b['host']}/{b['site']}".lower()
     if ats == "ukg":
         return f"ukg:{b['board']}".lower()
-    if ats == "amazon":
-        return "amazon"
+    if ats in OWN_SITES:
+        return ats
+    if ats == "avature":
+        return f"avature:{b['search']}".lower()
+    if ats == "smartrecruiters":
+        return f"sr:{b['token']}".lower()
     return f"{'gh' if ats == 'greenhouse' else ats}:{b['token']}"
 
 
@@ -491,6 +627,17 @@ def normalize_key(job):
         return f"orc/{m[1]}/{m[2]}"
     if m := re.match(r"https?://(?:www\.)?amazon\.jobs/.*?jobs/([^/]+)", url):
         return f"amazon/{m[1]}"
+    if m := re.match(r"https?://(?:www\.)?google\.com/about/careers/.*/results/(\d+)", url):
+        return f"google/{m[1]}"
+    if m := re.match(r"https?://jobs\.apple\.com/.*?details/(\d+)", url):
+        return f"apple/{m[1]}"
+    if m := re.match(r"https?://jobs\.smartrecruiters\.com/([^/]+)/(\d+)", url):
+        return f"sr/{m[1]}/{m[2]}"
+    if m := re.match(r"https?://careers\.twosigma\.com/.*/jobdetail/(?:.*/)?(\d+)$", url) \
+            or re.match(r"https?://twosigma\.avature\.net/.*/jobdetail/(?:.*/)?(\d+)$", url):
+        return f"twosigma/{m[1]}"
+    if m := re.match(r"https?://([^./]+)\.avature\.net/.*/jobdetail/(?:.*/)?(\d+)$", url):
+        return f"avature/{m[1]}/{m[2]}"
     if m := JOB_ID_PARAM.search(raw):
         url += f"?{m[1]}={m[2]}"
     return url or job["id"]
@@ -610,6 +757,10 @@ def main():
     if upgrading:  # translate old saved links into the new key format so nothing re-alerts needlessly
         seen_ids |= {normalize_key({"url": k, "id": k}) for k in seen_ids if k.startswith("http")}
 
+    # links saved before Google, Apple, SmartRecruiters and Avature jobs had short keys
+    seen_ids |= {normalize_key({"url": k, "id": k}) for k in seen_ids if re.match(
+        r"https?://(www\.google\.com/about/careers|jobs\.apple\.com|jobs\.smartrecruiters\.com|[^/]*avature\.net|careers\.twosigma\.com)", k)}
+
     failures = []
     simplify_data = None
     if watch.get("include_simplify", True) or watch.get("auto_boards_from_simplify"):
@@ -650,8 +801,12 @@ def main():
             return fetch_oracle(b["company"], b["host"], b["site"])
         if ats == "ukg":
             return fetch_ukg(b["company"], b["host"], b["tenant"], b["board"])
-        if ats == "amazon":
-            return fetch_amazon()
+        if ats == "smartrecruiters":
+            return fetch_smartrecruiters(b["company"], b["token"])
+        if ats == "avature":
+            return fetch_avature(b["company"], b["search"])
+        if ats in OWN_SITES:
+            return OWN_SITES[ats]()
         raise ValueError(f"unknown ats {ats}")
 
     # Simplify first: a role that reveals a new board must alert before that board is seeded silently
@@ -677,18 +832,20 @@ def main():
                 continue
             except Exception as e:  # one bad board should never kill the run
                 tally[2] += 1
-                if not b.get("auto") or b["ats"] in ("workday", "oracle", "ukg"):
+                if not b.get("auto") or b["ats"] in ("workday", "oracle", "ukg", "smartrecruiters"):
                     failures.append(f"{b.get('company')} ({b['ats']}): {e}")
                 continue
             tally[0] += 1
             fetched.add(src)  # known from now on, even if it has no jobs yet
             if src in sweeping:
                 swept[src] = now
+            if b.get("every_minutes"):  # a site that wants fewer requests: leave it alone until then
+                paused[src] = now + b["every_minutes"] * 60 - 60
             answered.add(b["company"].lower())
             keep = None
             if b.get("tech_only"):
                 keep = TECH_ONLY_RE
-            elif b.get("auto") and b["ats"] in ("workday", "oracle", "ukg"):
+            elif b.get("auto") and b["ats"] in ("workday", "oracle", "ukg", "smartrecruiters"):
                 keep = BOARD_TECH_RE
             jobs += [{**j, "_src": src} for j in rows if not keep or keep.search(j["title"])]
 
@@ -768,7 +925,7 @@ def main():
     for ats, (ok, limited, bad) in sorted(stats.items()):
         print(f"  {ats}: {ok} answered, {limited} rate limited, {bad} failed")
     if resting:
-        print("Paused after a rate limit:", ", ".join(sorted(b["company"] for b in resting)))
+        print("Not due yet, or paused after a rate limit:", ", ".join(sorted(b["company"] for b in resting)))
     if failures:
         print("Boards that failed (fix or set disabled: true in watchlist.json):")
         for f in failures:

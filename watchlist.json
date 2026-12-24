@@ -1,5 +1,5 @@
 {
-  "_readme": "Boards listed here are always checked. With auto_boards_from_simplify on, the poller also checks every Greenhouse/Lever/Ashby board of any company that has a 2027 tech internship on Simplify (tokens taken from real job links). Add a token to auto_skip_tokens to mute a company. ats = greenhouse | lever | ashby | workday. auto_limits caps how many auto-found boards of one type are checked: raise workday once the Actions log shows few rate limits. tech_only: true keeps only technical titles from that board.",
+  "_readme": "Boards listed here are always checked. With auto_boards_from_simplify on, the poller also checks every Greenhouse/Lever/Ashby board of any company that has a 2027 tech internship on Simplify (tokens taken from real job links). Add a token to auto_skip_tokens to mute a company. ats = greenhouse | lever | ashby | workday. auto_limits caps how many auto-found boards of one type are checked: raise workday once the Actions log shows few rate limits. tech_only: true keeps only technical titles from that board. every_minutes: checks a board less often than every run.",
   "include_simplify": true,
   "dream_companies": [
     "Optiver",
@@ -1977,6 +1977,88 @@
       "token": "togetherai",
       "verified": true,
       "tech_only": true
+    },
+    {
+      "company": "Google",
+      "ats": "google",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Apple",
+      "ats": "apple",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Microsoft",
+      "ats": "microsoft",
+      "verified": true,
+      "tech_only": true,
+      "every_minutes": 15
+    },
+    {
+      "company": "Netflix",
+      "ats": "netflix",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Two Sigma",
+      "ats": "avature",
+      "search": "https://careers.twosigma.com/careers/OpenRoles/intern",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Bloomberg",
+      "ats": "avature",
+      "search": "https://bloomberg.avature.net/careers/SearchJobs/intern",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Oracle",
+      "ats": "oracle",
+      "host": "eeho.fa.us2.oraclecloud.com",
+      "site": "CX_45001",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "LinkedIn",
+      "ats": "smartrecruiters",
+      "token": "LinkedIn3",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Western Digital",
+      "ats": "smartrecruiters",
+      "token": "WesternDigital",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Intuitive",
+      "ats": "smartrecruiters",
+      "token": "Intuitive",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "Bosch",
+      "ats": "smartrecruiters",
+      "token": "BoschGroup",
+      "verified": true,
+      "tech_only": true
+    },
+    {
+      "company": "AbbVie",
+      "ats": "smartrecruiters",
+      "token": "AbbVie",
+      "verified": true,
+      "tech_only": true
     }
   ],
   "auto_boards_from_simplify": true,
@@ -1986,7 +2068,8 @@
     "ashby",
     "workday",
     "oracle",
-    "ukg"
+    "ukg",
+    "smartrecruiters"
   ],
   "auto_limits": {
     "workday": 20
