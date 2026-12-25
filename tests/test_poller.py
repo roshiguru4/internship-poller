@@ -306,11 +306,48 @@ def test_every_run_reports_and_tech_only(tmp_path=None):
     print("STATUS TESTS PASSED")
 
 
+def test_posting_dates(tmp_path=None):
+    tmp = Path(tmp_path or "/tmp/poller_test4")
+    tmp.mkdir(exist_ok=True)
+    (tmp / "watchlist.json").write_text(json.dumps({"include_simplify": True, "boards": [
+        {"company": "GH", "ats": "greenhouse", "token": "t"}]}))
+    ts = lambda s: poller.datetime.fromisoformat(s).timestamp()
+    now = ts("2026-12-25T23:30:00-06:00")
+    # a bare date keeps its day; an exact time is shown in Central time
+    assert poller.posted_label({"_ts": ts("2026-12-24T00:00:00+00:00")}) == "Posted Dec 24"
+    assert poller.posted_label({"_ts": ts("2026-12-25T03:00:00+00:00")}) == "Posted Dec 24"
+    assert poller.posted_label({"_ts": 0}) == poller.posted_label({}) == "Posting date unknown"
+    assert not poller.too_old({"_ts": ts("2026-12-23T00:00:00+00:00")}, now)
+    assert poller.too_old({"_ts": ts("2026-12-22T00:00:00+00:00")}, now)
+    assert not poller.too_old({}, now)
+
+    web = Web()
+    web.simplify = [listing("1", "New", "SWE Intern", "https://n/1"), listing("2", "Old", "SWE Intern", "https://o/2", 3),
+                    listing("3", "Undated", "SWE Intern", "https://u/3", date_posted=None),
+                    listing("4", "Dated", "SWE Intern", "https://d/4", date_posted=poller.time.time() // 86400 * 86400),
+                    # Simplify added these today, but the company's own board knows the real date
+                    listing("5", "Late", "Data Intern", "https://g/2"), listing("6", "Fresh", "Data Intern", "https://g/1")]
+    gh = [{"id": i, "title": "Data Intern", "location": {"name": "Austin, TX"}, "absolute_url": f"https://g/{i}",
+           "first_published": poller.datetime.fromtimestamp(poller.time.time() - d * 86400, poller.timezone.utc).isoformat()}
+          for i, d in ((1, 0), (2, 30))]
+    plain = web.get
+    web.get = lambda url, **kw: web.reply({"jobs": gh}) if "greenhouse" in url else plain(url, **kw)
+    src = poller.board_src({"company": "GH", "ats": "greenhouse", "token": "t"})
+    (tmp / "seen.json").write_text(json.dumps({"version": 2, "sources": ["simplify", src], "ids": ["x"]}))
+    assert sorted(web.run(tmp)) == ["Dated: SWE Intern", "Fresh: Data Intern", "New: SWE Intern", "Undated: SWE Intern"], web.sent
+    lines = {t.split(":")[0]: t.split("\n")[2] for t in web.sent}
+    assert lines["Undated"] == "Posting date unknown"
+    assert lines["New"].startswith("Added to Simplify ") and lines["New"].endswith("may have been posted earlier")
+    assert lines["Fresh"].startswith("Posted ") and lines["Dated"].startswith("Posted "), lines
+    assert web.run(tmp) == []  # the old ones were saved, so they never come back
+    print("POSTING DATE TESTS PASSED")
+
+
 def test_own_sites():
     """Readers for companies with their own job site, fed small copies of the real page shapes."""
-    google = [["11", "SWE Intern, Summer 2027", "", 0, 0, 0, 0, "Google", "en-US", [["Mountain View, CA, USA"]]]]
+    google = [["11", "SWE Intern, Summer 2027", "", 0, 0, 0, 0, "Google", "en-US", [["Mountain View, CA, USA"]], 0, 0, [1, 0], [1798000000, 0]]]
     apple = json.dumps(json.dumps({"loaderData": {"search": {"searchResults": [
-        {"positionId": "22", "postingTitle": "Software Internships", "locations": [{"name": "Cupertino"}]}]}}}))
+        {"positionId": "22", "postingTitle": "Software Internships", "postDateInGMT": "2026-12-21T22:10:34.394Z", "locations": [{"name": "Cupertino"}]}]}}}))
     card = ('<article><h3><a class="link" href="https://careers.twosigma.com/careers/JobDetail/NY-SWE/33"> SWE Intern &amp; More </a>'
             '</h3><span>United States - NY New York</span><a href="https://careers.twosigma.com/careers/JobDetail/NY-SWE/33">View role</a></article>')
     pages = {
@@ -335,6 +372,7 @@ def test_own_sites():
         assert [len(g) for g in got] == [1] * 6, got
         assert [g[0]["url"].split("/")[-1] for g in got] == ["11", "22", "33", "44", "55", "66"]
         assert got[2][0]["title"] == "SWE Intern & More" and got[2][0]["location"] == "United States - NY New York"
+        assert got[0][0]["_ts"] == 1798000000 and poller.posted_label(got[1][0]) == "Posted Dec 21"
         assert got[5][0]["location"] == "Sunnyvale, CA, US"
         # a redesigned page must show up as a failure, not as "no jobs"
         pages.update({"google.com": "<html></html>", "jobs.apple.com": "<html></html>"})
@@ -349,6 +387,7 @@ def test_own_sites():
 
 if __name__ == "__main__":
     test_own_sites()
+    test_posting_dates()
     test_all()
     test_keys()
     test_new_boards()

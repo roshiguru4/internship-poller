@@ -9,8 +9,9 @@ import os
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -72,8 +73,8 @@ BOARD_TECH_RE = re.compile(
 # Boards marked "tech_only" in watchlist.json (banks, startups) also keep engineering and research roles.
 TECH_ONLY_RE = re.compile(BOARD_TECH_RE.pattern + r"|engineer|research", re.I)
 STATE_VERSION = 2         # bump when seen.json keys change format
-MIGRATE_ALERT_DAYS = 14   # on the upgrade run, only alert roles newer than this
-STALE_DAYS = 7            # Workday/Oracle/UKG roles older than this are saved, not alerted
+MAX_AGE_DAYS = 2          # roles posted more than this many days ago are saved, not alerted
+CENTRAL = ZoneInfo("America/Chicago")
 STATUS_SECONDS = 480      # "nothing found" goes out about every 10 min, even when runs are 5 min apart
 SWEEP_SECONDS = 3600      # full Workday "intern" search at most this often per board
 
@@ -85,6 +86,29 @@ def _iso_ts(v):
         return datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp()
     except ValueError:
         return 0
+
+
+def posted_date(job):
+    """The day a role was posted, or None if the site doesn't say."""
+    ts = job.get("_ts")
+    if not ts:
+        return None
+    # exactly midnight UTC means the site gave only a date, so don't shift it to the day before
+    return datetime.fromtimestamp(ts, timezone.utc if ts % 86400 == 0 else CENTRAL).date()
+
+
+def posted_label(job):
+    day = posted_date(job)
+    if not day:
+        return "Posting date unknown"
+    if job.get("_added"):
+        return f"Added to Simplify {day:%b} {day.day}, may have been posted earlier"
+    return f"Posted {day:%b} {day.day}"
+
+
+def too_old(job, now):
+    day = posted_date(job)
+    return bool(day) and (datetime.fromtimestamp(now, CENTRAL).date() - day).days > MAX_AGE_DAYS
 
 
 def _workday_ts(label):
@@ -144,7 +168,7 @@ def fetch_greenhouse(company, token):
             "title": j.get("title", ""),
             "location": (j.get("location") or {}).get("name", ""),
             "url": j.get("absolute_url", ""),
-            "_ts": _iso_ts(j.get("first_published") or j.get("updated_at")),
+            "_ts": _iso_ts(j.get("first_published")),
         })
     return out
 
@@ -220,7 +244,6 @@ def fetch_workday(company, host, tenant, site, sweep=True):
                 "location": loc,
                 "url": f"{base}/en-US/{site}{path}",
                 "_ts": _workday_ts(j.get("postedOn")),
-                "_skip_stale": True,
             })
         return len(postings)
 
@@ -251,7 +274,6 @@ def fetch_oracle(company, host, site):
             "location": "; ".join(x for x in locs if x),
             "url": f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/job/{j.get('Id')}",
             "_ts": _iso_ts(j.get("PostedDate")),
-            "_skip_stale": True,
         })
     return out
 
@@ -281,7 +303,6 @@ def fetch_ukg(company, host, tenant, board):
             "location": "; ".join(x for x in locs if x),
             "url": f"{base}/OpportunityDetail?opportunityId={j.get('Id')}",
             "_ts": _iso_ts(j.get("PostedDate")),
-            "_skip_stale": True,
         })
     return out
 
@@ -308,7 +329,6 @@ def fetch_amazon():
                     "location": j.get("normalized_location") or "",
                     "url": f"https://www.amazon.jobs{j.get('job_path') or ''}",
                     "_ts": ts,
-                    "_skip_stale": True,
                 })
             if len(rows) < 10:
                 break
@@ -331,6 +351,7 @@ def fetch_google():
         "title": j[1] or "",
         "location": "; ".join(x[0] for x in j[9] or []),
         "url": f"https://www.google.com/about/careers/applications/jobs/results/{j[0]}",
+        "_ts": j[13][0] if len(j) > 13 and j[13] else 0,  # the date Google sorts by
     } for j in json.loads(m[1])[0] or []]
 
 
@@ -352,6 +373,7 @@ def fetch_apple():
                 "title": j.get("postingTitle") or "",
                 "location": "; ".join(x.get("name") or "" for x in j.get("locations") or []),
                 "url": f"https://jobs.apple.com/en-us/details/{j['positionId']}",
+                "_ts": _iso_ts(j.get("postDateInGMT")),
             })
         if len(rows) < 20:
             break
@@ -436,7 +458,6 @@ def fetch_smartrecruiters(company, token):
                 x for x in (loc.get("city"), loc.get("region"), (loc.get("country") or "").upper()) if x),
             "url": f"https://jobs.smartrecruiters.com/{token}/{j['id']}",
             "_ts": _iso_ts(j.get("releasedDate")),
-            "_skip_stale": True,
         })
     return out
 
@@ -497,6 +518,8 @@ def simplify_jobs(data):
             "url": j.get("url", ""),
             "_from_simplify": True,
             "_ts": j.get("date_posted") or 0,
+            # a bare date is the company's posting date; a clock time is only when Simplify added the role
+            "_added": bool((j.get("date_posted") or 0) % 86400),
         })
     return out
 
@@ -520,7 +543,6 @@ def fetch_applyguy():
             "location": j.get("location") or "",
             "url": j["listingUrl"],
             "_ts": _iso_ts(j.get("posted")),
-            "_skip_stale": True,
         })
     return out
 
@@ -672,7 +694,7 @@ def send_digest(jobs):
     """Everything past the per-run cap, as a few long messages. Returns the jobs that failed to send."""
     chunks = [([], "")]
     for j in jobs:
-        line = f"\n{j['company']}: {j['title']} | {j['url']}"[:1000]
+        line = f"\n{j['company']}: {j['title']} | {posted_label(j)} | {j['url']}"[:1000]
         if len(chunks[-1][1]) + len(line) > 3800:
             chunks.append(([], ""))
         chunks[-1] = (chunks[-1][0] + [j], chunks[-1][1] + line)
@@ -701,7 +723,7 @@ def send_digest(jobs):
 def notify(job, priority):
     """Returns False if the alert didn't go out and should be retried next run."""
     title = f"{job['company']}: {job['title']}"[:200]
-    body = f"{job['location'] or 'Location n/a'}\n{job['url']}"
+    body = f"{job['location'] or 'Location n/a'}\n{posted_label(job)}\n{job['url']}"
     if DRY_RUN or not (NTFY_TOPIC or (TG_TOKEN and TG_CHAT)):
         print(f"[ALERT p{priority}] {title} | {body}")
         return True
@@ -818,6 +840,7 @@ def main():
 
     from concurrent.futures import ThreadPoolExecutor
     answered = set()  # companies whose board replied
+    site_ts = {}  # job key -> posting time from the company's own board
     stats = {}  # ats -> [answered, rate limited, failed]
     with ThreadPoolExecutor(max_workers=16) as pool:
         futures = {pool.submit(fetch_board, b): b for b in boards}
@@ -842,6 +865,7 @@ def main():
             if b.get("every_minutes"):  # a site that wants fewer requests: leave it alone until then
                 paused[src] = now + b["every_minutes"] * 60 - 60
             answered.add(b["company"].lower())
+            site_ts.update((normalize_key(j), j["_ts"]) for j in rows if j.get("_ts") and is_target_title(j["title"]))
             keep = None
             if b.get("tech_only"):
                 keep = TECH_ONLY_RE
@@ -855,6 +879,10 @@ def main():
             jobs += [{**j, "_src": "applyguy"} for j in fetch_applyguy()]
         except Exception as e:
             failures.append(f"Apply Guy: {e}")
+
+    for j in jobs:  # the company's own date beats Simplify's
+        if j.get("_from_simplify") and (ts := site_ts.get(normalize_key(j))):
+            j.update(_ts=ts, _added=False)
 
     new_sources = fetched - seen_sources
     new, this_run, stale = [], set(), 0
@@ -880,8 +908,7 @@ def main():
         seen_ids.add(key)
         if j["_src"] in new_sources:
             continue  # board just added (or working for the first time): seed it silently
-        age_days = (now - j["_ts"]) / 86400 if j.get("_ts") else 0
-        if (upgrading and age_days > MIGRATE_ALERT_DAYS) or (j.get("_skip_stale") and age_days > STALE_DAYS):
+        if too_old(j, now):
             stale += 1
             continue
         new.append({**j, "_key": key})
