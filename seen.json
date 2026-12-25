@@ -691,10 +691,11 @@
 "wd:radiancetech/radiance_external",
 "wd:salesforce",
 "wd:salesforce/external_career_site",
+"wd:takeda/external",
 "wd:wellington/campus"
 ],
 "paused": {
-"microsoft": 1798210842,
+"microsoft": 1798211957,
 "netflix": 1798214425,
 "wd:adobe/external_experienced": 1798216315,
 "wd:alliance/nissanjobs": 1798216315,
@@ -772,7 +773,7 @@
 "wd:wellington/campus": 1798237220,
 "wd:wf/wellsfargojobs": 1798236619
 },
-"last_message": 1798210825,
+"last_message": 1798211117,
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798133949,
 "wd:capitalone/capital_one": 1798209631,
@@ -781,6 +782,7 @@
 "wd:nc/nc_careers": 1798209631,
 "wd:radiancetech/radiance_external": 1798209631,
 "wd:salesforce/external_career_site": 1798209631,
+"wd:takeda/external": 1798211117,
 "wd:wellington/campus": 1798150219
 },
 "ids": [
@@ -12969,6 +12971,8 @@
 "wd/parsons/computer-engineering---intern--spring-2027-_r189303",
 "wd/peak6group/trading-internship-for-women--summer-2027_jr105061",
 "wd/phigroup/safety-intern_req002619",
+"wd/plexus/intern---it-data-science--summer-2027-_r041586",
+"wd/plexus/intern---software-engineer--fall-2026-_r035782",
 "wd/pnc/technology-undergraduate-intern_r244977",
 "wd/proofpoint/software-engineer-intern_r15093",
 "wd/proofpoint/software-engineer-intern_r15177",
@@ -13034,7 +13038,19 @@
 "wd/statestreet/state-street-product-team---data-intelligence---summer-internship-2027_r-802496",
 "wd/synnex/ai-pioneer-internship-program---summer-2027_r59324",
 "wd/sysco/software-dev-engineer-intern_r263660",
+"wd/takeda/xmlname-2027-summer-internship-program--business-excellence-intern_r0193739",
+"wd/takeda/xmlname-2027-summer-internship-program--deviation-data-analysis-and-continuous-improvement-intern_r0193743",
+"wd/takeda/xmlname-2027-summer-internship-program--device-development-intern_r0193499",
+"wd/takeda/xmlname-2027-summer-internship-program--manufacturing-science---analytical-technology-intern_r0193534",
+"wd/takeda/xmlname-2027-summer-internship-program--manufacturing-science---analytical-technology-intern_r0194268",
+"wd/takeda/xmlname-2027-summer-internship-program--manufacturing-science-ai-ml-intern_r0193740",
+"wd/takeda/xmlname-2027-summer-internship-program--manufacturing-sciences---analytical-technology--msat--downstream-lab-intern_r0193935",
+"wd/takeda/xmlname-2027-summer-internship-program--manufacturing-sciences-and-technology--msat--intern_r0194349",
+"wd/takeda/xmlname-2027-summer-internship-program--manufacturing-training-and-development-intern_r0193706",
+"wd/takeda/xmlname-2027-summer-internship-program--operational-technology-and-computerized-systems-engineering-validation-intern_r0195247",
 "wd/takeda/xmlname-2027-summer-internship-program--process-data-engineer-intern_r0193752",
+"wd/takeda/xmlname-2027-summer-internship-program--quality-systems---data-analytics-intern_r0193710",
+"wd/takeda/xmlname-2027-summer-internship-program--quality-systems-intern_r0193999",
 "wd/tcbrands/summer-2027-internship---artificial-intelligence_jr2023-17029",
 "wd/tcbrands/summer-2027-internship---business-data-reporting-and-analytics_jr2023-16991",
 "wd/tencent/hunyuan-multimodal-algorithm-researcher-intern-omni-modal---_r107051",
