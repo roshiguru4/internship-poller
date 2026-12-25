@@ -547,6 +547,38 @@ def fetch_applyguy():
     return out
 
 
+# Herakraft's public API (no key needed). The free plan shows a role 60 minutes after Herakraft finds it.
+HERAKRAFT_URL = "https://recruiting.herakraft.co/api/v1/roles"
+
+
+def fetch_herakraft():
+    since = datetime.fromtimestamp(time.time() - (MAX_AGE_DAYS + 1) * 86400, timezone.utc)
+    params = {"level": "intern", "undergrad": 1, "clearance": 1, "posted_after": since.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    out = []
+    for _ in range(5):
+        data = _check(requests.get(HERAKRAFT_URL, params=params, headers=HEADERS, timeout=TIMEOUT))
+        for j in data["data"]:
+            if not TECH_ONLY_RE.search(j.get("title") or ""):
+                continue
+            out.append({
+                "id": f"herakraft:{j['id']}",
+                "company": (j.get("company") or {}).get("name") or "",
+                "title": j["title"],
+                "location": (j.get("location") or {}).get("raw") or "",
+                "url": j["apply_url"],
+                "_ts": _iso_ts(j.get("posted_at")),
+            })
+        if not data.get("next_cursor"):
+            break
+        params["cursor"] = data["next_cursor"]
+    return out
+
+
+def role_name(job):
+    """Company and title without spacing or punctuation. Herakraft's links are its own, so names are all we can match."""
+    return tuple(re.sub(r"[^a-z0-9]", "", (job[k] or "").lower()) for k in ("company", "title"))
+
+
 def fetch_simplify():  # kept for backwards compatibility
     return simplify_jobs(fetch_simplify_raw())
 
@@ -879,6 +911,17 @@ def main():
             jobs += [{**j, "_src": "applyguy"} for j in fetch_applyguy()]
         except Exception as e:
             failures.append(f"Apply Guy: {e}")
+
+    if watch.get("include_herakraft") and "herakraft" not in paused:
+        try:
+            # skip roles another source is already listing as recent
+            listed = {role_name(j) for j in jobs if not too_old(j, now)}
+            jobs += [{**j, "_src": "herakraft"} for j in fetch_herakraft() if role_name(j) not in listed]
+        except RateLimited as e:
+            paused["herakraft"] = now + e.wait
+            failures.append(f"Herakraft: {e}")
+        except Exception as e:
+            failures.append(f"Herakraft: {e}")
 
     for j in jobs:  # the company's own date beats Simplify's
         if j.get("_from_simplify") and (ts := site_ts.get(normalize_key(j))):

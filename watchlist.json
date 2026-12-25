@@ -2076,5 +2076,6 @@
   },
   "include_amazon": true,
   "include_applyguy": true,
+  "include_herakraft": true,
   "auto_skip_tokens": []
 }

@@ -343,6 +343,42 @@ def test_posting_dates(tmp_path=None):
     print("POSTING DATE TESTS PASSED")
 
 
+def test_herakraft(tmp_path=None):
+    tmp = Path(tmp_path or "/tmp/poller_test5")
+    tmp.mkdir(exist_ok=True)
+    (tmp / "watchlist.json").write_text(json.dumps({"include_simplify": True, "include_herakraft": True, "boards": []}))
+    (tmp / "seen.json").write_text(json.dumps({"version": 2, "sources": ["simplify"], "ids": ["x"]}))
+    when = lambda d: poller.datetime.fromtimestamp(poller.time.time() - d * 86400, poller.timezone.utc).isoformat()
+    role = lambda i, company, title, days=0, loc="Austin, TX": {
+        "id": i, "company": {"name": company}, "title": title, "location": {"raw": loc},
+        "posted_at": None if days is None else when(days), "apply_url": f"https://recruiting.herakraft.co/r/{i}?src=api"}
+    pages = {None: {"data": [role(1, "Citi", "Software Engineer Intern"), role(2, "Citi", "Data Intern", 9),
+                             role(3, "Citi", "Sales Intern"), role(4, "Citi", "Data Intern", 0, "London, UK")], "next_cursor": "n"},
+             "n": {"data": [role(5, "JPMorganChase", "SWE Intern, 2027"), role(6, "IBM", "AI Intern", None),
+                            role(7, "Dell", "Data Intern")], "next_cursor": None}}
+    web, calls, status = Web(), [], [200]
+    # Simplify lists the JPMorgan role now, and an old Dell role that shares its title with a new one
+    web.simplify = [listing("1", "JPMorgan Chase", "SWE Intern - 2027", "https://j/1"), listing("2", "Dell", "Data Intern", "https://d/2", 30)]
+    plain = web.get
+
+    def get(url, **kw):
+        if "herakraft" not in url:
+            return plain(url, **kw)
+        calls.append(url)
+        return web.reply(pages[kw["params"].get("cursor")], status[0])
+
+    web.get = get
+    assert sorted(web.run(tmp)) == ["Citi: Software Engineer Intern", "Dell: Data Intern", "IBM: AI Intern",
+                                    "JPMorgan Chase: SWE Intern - 2027"], web.sent
+    assert web.run(tmp) == []
+    status[0] = 429  # told to slow down: leave it alone for an hour
+    web.run(tmp)
+    n = len(calls)
+    web.run(tmp)
+    assert len(calls) == n
+    print("HERAKRAFT TESTS PASSED")
+
+
 def test_own_sites():
     """Readers for companies with their own job site, fed small copies of the real page shapes."""
     google = [["11", "SWE Intern, Summer 2027", "", 0, 0, 0, 0, "Google", "en-US", [["Mountain View, CA, USA"]], 0, 0, [1, 0], [1798000000, 0]]]
@@ -388,6 +424,7 @@ def test_own_sites():
 if __name__ == "__main__":
     test_own_sites()
     test_posting_dates()
+    test_herakraft()
     test_all()
     test_keys()
     test_new_boards()
