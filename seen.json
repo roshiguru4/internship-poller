@@ -618,6 +618,7 @@
 "orc:iaziqy.fa.ocs.oraclecloud.com/cx_1",
 "orc:ibwujb.fa.ocs.oraclecloud.com/cx_1001",
 "orc:icbpjb.fa.ocs.oraclecloud.com/lazardprofessionalcareers",
+"orc:jpmc.fa.oraclecloud.com/cx_1001",
 "simplify",
 "sr:abbvie",
 "sr:aecom2",
@@ -706,7 +707,7 @@
 "wd:wellington/campus"
 ],
 "paused": {
-"microsoft": 1798342520,
+"microsoft": 1798343377,
 "netflix": 1798344319,
 "wd:adobe/external_experienced": 1798389318,
 "wd:alliance/nissanjobs": 1798389318,
@@ -788,8 +789,8 @@
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798307421,
 "wd:capitalone/capital_one": 1798341617,
-"wd:factset/factsetcareers": 1798338920,
-"wd:huntington/hnbcareers": 1798338920,
+"wd:factset/factsetcareers": 1798342537,
+"wd:huntington/hnbcareers": 1798342537,
 "wd:nc/nc_careers": 1798341617,
 "wd:radiancetech/radiance_external": 1798341617,
 "wd:salesforce/external_career_site": 1798341617,
