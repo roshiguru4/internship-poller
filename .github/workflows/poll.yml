@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # the newest seen.json, not the one from when this run was queued
 
       - uses: actions/setup-python@v5
         with:
