@@ -708,8 +708,7 @@
 "wd:wellington/campus"
 ],
 "paused": {
-"microsoft": 1798371330,
-"netflix": 1798371619,
+"microsoft": 1798372461,
 "wd:adobe/external_experienced": 1798389318,
 "wd:alliance/nissanjobs": 1798389318,
 "wd:ally/ally": 1798409420,
@@ -789,12 +788,12 @@
 "last_message": 1798371325,
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798307421,
-"wd:capitalone/capital_one": 1798367730,
+"wd:capitalone/capital_one": 1798371621,
 "wd:factset/factsetcareers": 1798368917,
 "wd:huntington/hnbcareers": 1798368917,
-"wd:nc/nc_careers": 1798367730,
-"wd:radiancetech/radiance_external": 1798367730,
-"wd:salesforce/external_career_site": 1798367730,
+"wd:nc/nc_careers": 1798371621,
+"wd:radiancetech/radiance_external": 1798371621,
+"wd:salesforce/external_career_site": 1798371621,
 "wd:takeda/external": 1798298118,
 "wd:wellington/campus": 1798324238
 },
