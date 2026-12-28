@@ -709,7 +709,7 @@
 "wd:wellington/campus"
 ],
 "paused": {
-"microsoft": 1798472357,
+"microsoft": 1798473258,
 "netflix": 1798473631,
 "wd:adobe/external_experienced": 1798475729,
 "wd:alliance/nissanjobs": 1798475729,
@@ -787,7 +787,7 @@
 "wd:wellington/campus": 1798497319,
 "wd:wf/wellsfargojobs": 1798495821
 },
-"last_message": 1798471827,
+"last_message": 1798472418,
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798394128,
 "wd:capitalone/capital_one": 1798469721,
@@ -9227,6 +9227,7 @@
 "https://jobs.dayforcehcm.com/en-us/odc/candidateportal/jobs/12876",
 "https://jobs.dayforcehcm.com/en-us/odc/jobboards/jobs/12878",
 "https://jobs.dayforcehcm.com/en-us/padnos/candidateportal/jobs/8692",
+"https://jobs.dayforcehcm.com/en-us/sdzwa/candidateportal/jobs/26367",
 "https://jobs.dayforcehcm.com/en-us/twentysixd/esacareersite/jobs/10780",
 "https://jobs.dayforcehcm.com/en-us/twentysixd/kmcareersite/jobs/10123",
 "https://jobs.dayforcehcm.com/en-us/woodmenlife/candidateportal/jobs/3007",
@@ -10105,6 +10106,7 @@
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201091522967_126",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201093101124_368",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201109824191_1",
+"https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201166790729_106",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201209978359_8",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201314683305_2",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201325110261_403",
@@ -10122,6 +10124,7 @@
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201856284397_1",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201893806172_38",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201893862164_38",
+"https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9201943919422_3",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9202089036254_22",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9202977653249_1",
 "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?jobid=9203171117244_1",
@@ -13137,6 +13140,7 @@
 "wd/baxter/intern--digital-applications-sw-systems_jr-214575",
 "wd/baxter/intern--r-d-software_jr-214588",
 "wd/biibhr/intern--real-world-data-analytics_req24750",
+"wd/blackstone/xmlname-2027-data-science-summer-analyst_44862",
 "wd/bloomberg/data-analyst-intern_145487",
 "wd/bloomenergy/procurement-data-analyst-intern_jr-26063",
 "wd/bloomenergy/system-test-engineering-software-intern_jr-25946",
