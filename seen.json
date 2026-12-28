@@ -25,6 +25,7 @@
 "ashby:abridge",
 "ashby:absci",
 "ashby:abundant",
+"ashby:adaption",
 "ashby:adaptivesecurity",
 "ashby:aevius",
 "ashby:airspace-intelligence.com",
@@ -785,7 +786,7 @@
 "wd:wellington/campus": 1798497319,
 "wd:wf/wellsfargojobs": 1798495821
 },
-"last_message": 1798455627,
+"last_message": 1798456221,
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798394128,
 "wd:capitalone/capital_one": 1798454724,
@@ -8674,6 +8675,7 @@
 "https://jobs.ashbyhq.com/42dot/da2487a2-afa1-464e-9f08-bf448e2b2f3b",
 "https://jobs.ashbyhq.com/abridge/6c83323b-1d45-4da2-aa14-962dfaab5ce6",
 "https://jobs.ashbyhq.com/abundant/1ebf7fda-c322-404d-acc3-2757bbd79996",
+"https://jobs.ashbyhq.com/adaption/3acd56ba-3085-441e-ba75-e6252ce3d566",
 "https://jobs.ashbyhq.com/aevius/717a22c0-0e2b-4427-8928-0c580ab85968",
 "https://jobs.ashbyhq.com/aevius/717a22c0-0e2b-4427-8928-0c580ab85968/application",
 "https://jobs.ashbyhq.com/afterquery/00cd591f-6894-4259-83b6-36c999351dde",
@@ -9194,6 +9196,7 @@
 "https://jobs.ashbyhq.com/xona-space/4bf79312-d4c4-4ae2-bdfc-85c9e63937ad",
 "https://jobs.ashbyhq.com/xona-space/d3549244-52e2-4894-87f9-99fc8cbe26ab",
 "https://jobs.ashbyhq.com/xterra%20ai/bc481f5a-3365-4048-8533-0c7728db512b",
+"https://jobs.ball.com/corp_packaging/job/westminster-intern,-sustainability-engineering-co-80021/1460330300",
 "https://jobs.bmwgroup.com/job/greenville-it-innovation-&-research-intern-(summer-2027)-sout/1463127333",
 "https://jobs.bmwgroup.com/job/greenville-it-software-engineer-(dataai)-co-op-(summer-2027)-sout/1463133533",
 "https://jobs.bmwgroup.com/job/spartanburg-quality-&-data-analytics-co-op-(summer-2027)-sout/1463511533",
