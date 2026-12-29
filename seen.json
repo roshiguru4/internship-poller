@@ -798,10 +798,9 @@
 "wd:usbank/us_bank_careers": 1798669227,
 "wd:visa/visa": 1798669227,
 "wd:visa/visa_early_careers": 1798669227,
-"wd:wellington/campus": 1798583721,
 "wd:wf/wellsfargojobs": 1798669227
 },
-"last_message": 1798583427,
+"last_message": 1798584017,
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798394128,
 "wd:capitalone/capital_one": 1798582827,
@@ -811,7 +810,7 @@
 "wd:radiancetech/radiance_external": 1798582827,
 "wd:salesforce/external_career_site": 1798582827,
 "wd:takeda/external": 1798298118,
-"wd:wellington/campus": 1798324238
+"wd:wellington/campus": 1798584017
 },
 "ids": [
 "amazon/10517649",
