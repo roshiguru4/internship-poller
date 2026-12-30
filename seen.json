@@ -221,6 +221,7 @@
 "ashby:sygaldry-technologies",
 "ashby:telus-digital",
 "ashby:tensorwave",
+"ashby:terac",
 "ashby:terranova",
 "ashby:teza-technologies",
 "ashby:the%20browser%20company",
@@ -724,7 +725,7 @@
 "wd:wellington/campus"
 ],
 "paused": {
-"microsoft": 1798661419,
+"microsoft": 1798665020,
 "netflix": 1798664427,
 "wd:adobe/external_experienced": 1798735837,
 "wd:alliance/nissanjobs": 1798735837,
@@ -802,7 +803,7 @@
 "wd:wellington/campus": 1798670722,
 "wd:wf/wellsfargojobs": 1798669227
 },
-"last_message": 1798661118,
+"last_message": 1798661420,
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798394128,
 "wd:capitalone/capital_one": 1798658124,
@@ -9217,6 +9218,7 @@
 "https://jobs.ashbyhq.com/talos-trading/d6d0c99a-f281-4efe-89c4-026f7f5edc2b",
 "https://jobs.ashbyhq.com/telus-digital/32ee6ede-d3cf-4827-b7af-f8d64f2bca11",
 "https://jobs.ashbyhq.com/telus-digital/e1dfd8b7-fb8a-4ce9-957f-0706b13195c7",
+"https://jobs.ashbyhq.com/terac/5a7820f1-90f6-4c52-a749-d8b4a8fdf137",
 "https://jobs.ashbyhq.com/terranova/58b4f28b-80eb-449a-ad41-63469edb8c6d",
 "https://jobs.ashbyhq.com/terranova/7ba048ea-818d-46b5-8ff8-3ce58d39bcc6",
 "https://jobs.ashbyhq.com/terranova/8d28627e-0828-4acc-833d-cf53c4cce31f",
@@ -13261,6 +13263,7 @@
 "wd/ag/long-term-internship---engineering-applications-developer_jr10458337",
 "wd/ag/short-term-internship---support---services-data-analyst_jr10465376",
 "wd/alliance/customer-loyalty-data-analytics-intern---franklin--tn---summer-2027_r00217433",
+"wd/amainc/marvl--nxss-fellow_r-100905",
 "wd/amfam/enterprise-data-intern_r39510",
 "wd/amfam/enterprise-data-intern_r39527",
 "wd/analogdevices/embedded-software-engineer-intern_r269548",
@@ -13424,6 +13427,8 @@
 "wd/greystar/analytics-engineering-intern_r0201258",
 "wd/greystar/data-engineering-intern_r0200240",
 "wd/haemonetics/internship---devops--hybrid--boston-_r11353",
+"wd/haemonetics/internship---r-d-software-development--hybrid--boston-_r11359",
+"wd/haemonetics/service-org-analytics-intern--hybrid--boston-_r11354",
 "wd/homedepot/xmlname-2027-summer-internship---business-operations---management_req191941",
 "wd/homedepot/xmlname-2027-summer-internship---data-science---analytics_req191968",
 "wd/homedepot/xmlname-2027-summer-internship---software-engineering_req191937",
@@ -13689,6 +13694,7 @@
 "wd/uhaul/software-development-spring-internship_r261023",
 "wd/umb/data-product-management-intern_r-9900-1",
 "wd/unisys/software-engineer-intern_req575422",
+"wd/united/intern---digital-technology--summer-2027-_whq00026602",
 "wd/usfoods/intern---application-developer--hybrid--onsite---remote-_r284447",
 "wd/vanderlande/controls-support-engineer---intern_jr39106",
 "wd/vanguard/college-to-corporate-it-internship---technical-product-manager_181969",
