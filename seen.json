@@ -727,7 +727,6 @@
 ],
 "paused": {
 "microsoft": 1798875915,
-"netflix": 1798875018,
 "wd:adobe/external_experienced": 1798908913,
 "wd:alliance/nissanjobs": 1798908913,
 "wd:ally/ally": 1798929329,
@@ -798,12 +797,13 @@
 "wd:troweprice/troweprice": 1798929329,
 "wd:truist/careers": 1798929329,
 "wd:usbank/us_bank_careers": 1798929329,
+"wd:vanguard/vanguard_external": 1798961419,
 "wd:visa/visa": 1798929329,
 "wd:visa/visa_early_careers": 1798929329,
 "wd:wellington/campus": 1798930232,
 "wd:wf/wellsfargojobs": 1798929329
 },
-"last_message": 1798874415,
+"last_message": 1798875019,
 "swept": {
 "wd:boseallaboutme/bose_careers": 1798830312,
 "wd:capitalone/capital_one": 1798872315,
